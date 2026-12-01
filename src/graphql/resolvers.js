@@ -7130,7 +7130,7 @@ getHealingEnquiries: async (
       tag: "ENQUIRY",
     };
 
-    const searchValue = search.trim();
+const searchValue = (search ?? "").trim();
 
     if (searchValue) {
       where.OR = [
