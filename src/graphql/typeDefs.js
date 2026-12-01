@@ -2853,7 +2853,41 @@ type LiveInteractionHistoryResponse {
 }
 
 
+type HealingEnquiry {
+    id: ID!
+    name: String!
+    phone: String!
+    dob: String
+    gender: String
+    concern: String
+    tag: String
+    createdAt: DateTime!
+  }
+
+  type HealingEnquiryStats {
+    total: Int!
+    today: Int!
+    thisMonth: Int!
+  }
+
+  type HealingEnquiryResponse {
+    enquiries: [HealingEnquiry!]!
+    stats: HealingEnquiryStats!
+    totalPages: Int!
+    currentPage: Int!
+    totalRecords: Int!
+  }
+
+
   type Query {
+  getHealingEnquiries(
+      search: String
+      startDate: String
+      endDate: String
+      page: Int
+      limit: Int
+    ): HealingEnquiryResponse!
+    
     getEndedLiveStreams(
       page: Int = 1
       limit: Int = 20

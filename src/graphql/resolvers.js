@@ -9935,112 +9935,112 @@ export const resolvers = {
 
     // dhwani services
     createService: async (_, { input }, { prisma }) => {
-  return prisma.service.create({
-    data: {
-      name: input.name,
-      slug: input.slug,
+      return prisma.service.create({
+        data: {
+          name: input.name,
+          slug: input.slug,
 
-      image: input.image || null,
-      description: input.description || null,
-      longText: input.longText || null,
-      details: input.details || null,
+          image: input.image || null,
+          description: input.description || null,
+          longText: input.longText || null,
+          details: input.details || null,
 
-      highlights: input.highlights ?? [],
-      benefits: input.benefits ?? [],
+          highlights: input.highlights ?? [],
+          benefits: input.benefits ?? [],
 
-      duration: input.duration || null,
-      mode: input.mode || null,
-      bestFor: input.bestFor || null,
-      practitioner: input.practitioner || null,
+          duration: input.duration || null,
+          mode: input.mode || null,
+          bestFor: input.bestFor || null,
+          practitioner: input.practitioner || null,
 
-      howItWorks: input.howItWorks ?? [],
-      faqs: input.faqs ?? [],
-      testimonials: input.testimonials ?? [],
+          howItWorks: input.howItWorks ?? [],
+          faqs: input.faqs ?? [],
+          testimonials: input.testimonials ?? [],
 
-      seoTitle: input.seoTitle || null,
-      metaDescription: input.metaDescription || null,
-      primaryKeyword: input.primaryKeyword || null,
-      supportingKeywords: input.supportingKeywords || null,
+          seoTitle: input.seoTitle || null,
+          metaDescription: input.metaDescription || null,
+          primaryKeyword: input.primaryKeyword || null,
+          supportingKeywords: input.supportingKeywords || null,
 
-      price: input.price ?? null,
-      categoryId: input.categoryId || null,
+          price: input.price ?? null,
+          categoryId: input.categoryId || null,
+        },
+      });
     },
-  });
-},
     updateService: async (_, { id, input }, { prisma }) => {
-  const service = await prisma.service.findUnique({
-    where: { id },
-  });
+      const service = await prisma.service.findUnique({
+        where: { id },
+      });
 
-  if (!service) {
-    throw new Error("Service not found");
-  }
+      if (!service) {
+        throw new Error("Service not found");
+      }
 
-  return prisma.service.update({
-    where: { id },
-    data: {
-      ...(input.name !== undefined && { name: input.name }),
-      ...(input.slug !== undefined && { slug: input.slug }),
+      return prisma.service.update({
+        where: { id },
+        data: {
+          ...(input.name !== undefined && { name: input.name }),
+          ...(input.slug !== undefined && { slug: input.slug }),
 
-      ...(input.image !== undefined && { image: input.image }),
-      ...(input.description !== undefined && {
-        description: input.description,
-      }),
-      ...(input.longText !== undefined && {
-        longText: input.longText,
-      }),
-      ...(input.details !== undefined && {
-        details: input.details,
-      }),
+          ...(input.image !== undefined && { image: input.image }),
+          ...(input.description !== undefined && {
+            description: input.description,
+          }),
+          ...(input.longText !== undefined && {
+            longText: input.longText,
+          }),
+          ...(input.details !== undefined && {
+            details: input.details,
+          }),
 
-      ...(input.highlights !== undefined && {
-        highlights: input.highlights,
-      }),
-      ...(input.benefits !== undefined && {
-        benefits: input.benefits,
-      }),
+          ...(input.highlights !== undefined && {
+            highlights: input.highlights,
+          }),
+          ...(input.benefits !== undefined && {
+            benefits: input.benefits,
+          }),
 
-      ...(input.duration !== undefined && {
-        duration: input.duration,
-      }),
-      ...(input.mode !== undefined && { mode: input.mode }),
-      ...(input.bestFor !== undefined && {
-        bestFor: input.bestFor,
-      }),
-      ...(input.practitioner !== undefined && {
-        practitioner: input.practitioner,
-      }),
+          ...(input.duration !== undefined && {
+            duration: input.duration,
+          }),
+          ...(input.mode !== undefined && { mode: input.mode }),
+          ...(input.bestFor !== undefined && {
+            bestFor: input.bestFor,
+          }),
+          ...(input.practitioner !== undefined && {
+            practitioner: input.practitioner,
+          }),
 
-      ...(input.howItWorks !== undefined && {
-        howItWorks: input.howItWorks,
-      }),
-      ...(input.faqs !== undefined && { faqs: input.faqs }),
-      ...(input.testimonials !== undefined && {
-        testimonials: input.testimonials,
-      }),
+          ...(input.howItWorks !== undefined && {
+            howItWorks: input.howItWorks,
+          }),
+          ...(input.faqs !== undefined && { faqs: input.faqs }),
+          ...(input.testimonials !== undefined && {
+            testimonials: input.testimonials,
+          }),
 
-      ...(input.seoTitle !== undefined && {
-        seoTitle: input.seoTitle,
-      }),
-      ...(input.metaDescription !== undefined && {
-        metaDescription: input.metaDescription,
-      }),
-      ...(input.primaryKeyword !== undefined && {
-        primaryKeyword: input.primaryKeyword,
-      }),
-      ...(input.supportingKeywords !== undefined && {
-        supportingKeywords: input.supportingKeywords,
-      }),
+          ...(input.seoTitle !== undefined && {
+            seoTitle: input.seoTitle,
+          }),
+          ...(input.metaDescription !== undefined && {
+            metaDescription: input.metaDescription,
+          }),
+          ...(input.primaryKeyword !== undefined && {
+            primaryKeyword: input.primaryKeyword,
+          }),
+          ...(input.supportingKeywords !== undefined && {
+            supportingKeywords: input.supportingKeywords,
+          }),
 
-      ...(input.price !== undefined && {
-        price: input.price,
-      }),
-      ...(input.categoryId !== undefined && {
-        categoryId: input.categoryId || null,
-      }),
+          ...(input.price !== undefined && {
+            price: input.price,
+          }),
+          ...(input.categoryId !== undefined && {
+            categoryId: input.categoryId || null,
+          }),
+        },
+      });
     },
-  });
-},
     deleteService: async (_, { id }, { prisma }) => {
       await prisma.service.delete({
         where: { id },
@@ -11844,6 +11844,141 @@ export const resolvers = {
 
         throw new Error(error.message || "Failed to delete live stream");
       }
+    },
+
+    getHealingEnquiries: async (
+      _,
+      { search = "", startDate, endDate, page = 1, limit = 10 },
+      { prisma, user },
+    ) => {
+      if (!prisma) {
+        throw new Error("Prisma client not found");
+      }
+
+      // Admin authorization:
+      // Apne project ke existing RBAC/auth helper ke according
+      // is check ko adjust karna.
+      if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+        throw new Error("Unauthorized access");
+      }
+
+      const currentPage = Math.max(1, Number(page) || 1);
+      const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
+      const skip = (currentPage - 1) * pageSize;
+
+      const now = new Date();
+
+      // Server-local day/month boundaries.
+      const startOfToday = new Date(now);
+      startOfToday.setHours(0, 0, 0, 0);
+
+      const startOfTomorrow = new Date(startOfToday);
+      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      // Base condition
+      const baseWhere = {
+        tag: "ENQUIRY",
+      };
+
+      // Search by name, phone or concern
+      if (search.trim()) {
+        baseWhere.OR = [
+          {
+            name: {
+              contains: search.trim(),
+              mode: "insensitive",
+            },
+          },
+          {
+            phone: {
+              contains: search.trim(),
+            },
+          },
+          {
+            concern: {
+              contains: search.trim(),
+              mode: "insensitive",
+            },
+          },
+        ];
+      }
+
+      // Date filtering
+      if (startDate || endDate) {
+        baseWhere.createdAt = {};
+
+        if (startDate) {
+          const start = new Date(`${startDate}T00:00:00`);
+          if (Number.isNaN(start.getTime())) {
+            throw new Error("Invalid start date");
+          }
+          baseWhere.createdAt.gte = start;
+        }
+
+        if (endDate) {
+          const end = new Date(`${endDate}T00:00:00`);
+          if (Number.isNaN(end.getTime())) {
+            throw new Error("Invalid end date");
+          }
+          end.setDate(end.getDate() + 1);
+          baseWhere.createdAt.lt = end;
+        }
+      }
+
+      // Counts and filtered records
+      const [enquiries, totalRecords, total, today, thisMonth] =
+        await Promise.all([
+          prisma.healingEnquiry.findMany({
+            where: baseWhere,
+            orderBy: {
+              createdAt: "desc",
+            },
+            skip,
+            take: pageSize,
+          }),
+
+          prisma.healingEnquiry.count({
+            where: baseWhere,
+          }),
+
+          prisma.healingEnquiry.count({
+            where: { tag: "ENQUIRY" },
+          }),
+
+          prisma.healingEnquiry.count({
+            where: {
+              tag: "ENQUIRY",
+              createdAt: {
+                gte: startOfToday,
+                lt: startOfTomorrow,
+              },
+            },
+          }),
+
+          prisma.healingEnquiry.count({
+            where: {
+              tag: "ENQUIRY",
+              createdAt: {
+                gte: startOfMonth,
+                lt: now,
+              },
+            },
+          }),
+        ]);
+
+      return {
+        enquiries,
+        stats: {
+          total,
+          today,
+          thisMonth,
+        },
+        totalRecords,
+        currentPage,
+        totalPages: Math.ceil(totalRecords / pageSize),
+      };
     },
   },
 
