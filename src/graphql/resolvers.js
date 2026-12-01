@@ -7087,6 +7087,140 @@ export const resolvers = {
         throw new Error("Failed to fetch live interaction history");
       }
     },
+     getHealingEnquiries: async (
+      _,
+      { search = "", startDate, endDate, page = 1, limit = 10 },
+      { prisma, user },
+    ) => {
+      if (!prisma) {
+        throw new Error("Prisma client not found");
+      }
+
+      // Admin authorization:
+      // Apne project ke existing RBAC/auth helper ke according
+      // is check ko adjust karna.
+      if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+        throw new Error("Unauthorized access");
+      }
+
+      const currentPage = Math.max(1, Number(page) || 1);
+      const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
+      const skip = (currentPage - 1) * pageSize;
+
+      const now = new Date();
+
+      // Server-local day/month boundaries.
+      const startOfToday = new Date(now);
+      startOfToday.setHours(0, 0, 0, 0);
+
+      const startOfTomorrow = new Date(startOfToday);
+      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      // Base condition
+      const baseWhere = {
+        tag: "ENQUIRY",
+      };
+
+      // Search by name, phone or concern
+      if (search.trim()) {
+        baseWhere.OR = [
+          {
+            name: {
+              contains: search.trim(),
+              mode: "insensitive",
+            },
+          },
+          {
+            phone: {
+              contains: search.trim(),
+            },
+          },
+          {
+            concern: {
+              contains: search.trim(),
+              mode: "insensitive",
+            },
+          },
+        ];
+      }
+
+      // Date filtering
+      if (startDate || endDate) {
+        baseWhere.createdAt = {};
+
+        if (startDate) {
+          const start = new Date(`${startDate}T00:00:00`);
+          if (Number.isNaN(start.getTime())) {
+            throw new Error("Invalid start date");
+          }
+          baseWhere.createdAt.gte = start;
+        }
+
+        if (endDate) {
+          const end = new Date(`${endDate}T00:00:00`);
+          if (Number.isNaN(end.getTime())) {
+            throw new Error("Invalid end date");
+          }
+          end.setDate(end.getDate() + 1);
+          baseWhere.createdAt.lt = end;
+        }
+      }
+
+      // Counts and filtered records
+      const [enquiries, totalRecords, total, today, thisMonth] =
+        await Promise.all([
+          prisma.healingEnquiry.findMany({
+            where: baseWhere,
+            orderBy: {
+              createdAt: "desc",
+            },
+            skip,
+            take: pageSize,
+          }),
+
+          prisma.healingEnquiry.count({
+            where: baseWhere,
+          }),
+
+          prisma.healingEnquiry.count({
+            where: { tag: "ENQUIRY" },
+          }),
+
+          prisma.healingEnquiry.count({
+            where: {
+              tag: "ENQUIRY",
+              createdAt: {
+                gte: startOfToday,
+                lt: startOfTomorrow,
+              },
+            },
+          }),
+
+          prisma.healingEnquiry.count({
+            where: {
+              tag: "ENQUIRY",
+              createdAt: {
+                gte: startOfMonth,
+                lt: now,
+              },
+            },
+          }),
+        ]);
+
+      return {
+        enquiries,
+        stats: {
+          total,
+          today,
+          thisMonth,
+        },
+        totalRecords,
+        currentPage,
+        totalPages: Math.ceil(totalRecords / pageSize),
+      };
+    },
   },
 
   // **********************************************START MUTATION**********************************
@@ -11846,140 +11980,7 @@ export const resolvers = {
       }
     },
 
-    getHealingEnquiries: async (
-      _,
-      { search = "", startDate, endDate, page = 1, limit = 10 },
-      { prisma, user },
-    ) => {
-      if (!prisma) {
-        throw new Error("Prisma client not found");
-      }
-
-      // Admin authorization:
-      // Apne project ke existing RBAC/auth helper ke according
-      // is check ko adjust karna.
-      if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
-        throw new Error("Unauthorized access");
-      }
-
-      const currentPage = Math.max(1, Number(page) || 1);
-      const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
-      const skip = (currentPage - 1) * pageSize;
-
-      const now = new Date();
-
-      // Server-local day/month boundaries.
-      const startOfToday = new Date(now);
-      startOfToday.setHours(0, 0, 0, 0);
-
-      const startOfTomorrow = new Date(startOfToday);
-      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-      // Base condition
-      const baseWhere = {
-        tag: "ENQUIRY",
-      };
-
-      // Search by name, phone or concern
-      if (search.trim()) {
-        baseWhere.OR = [
-          {
-            name: {
-              contains: search.trim(),
-              mode: "insensitive",
-            },
-          },
-          {
-            phone: {
-              contains: search.trim(),
-            },
-          },
-          {
-            concern: {
-              contains: search.trim(),
-              mode: "insensitive",
-            },
-          },
-        ];
-      }
-
-      // Date filtering
-      if (startDate || endDate) {
-        baseWhere.createdAt = {};
-
-        if (startDate) {
-          const start = new Date(`${startDate}T00:00:00`);
-          if (Number.isNaN(start.getTime())) {
-            throw new Error("Invalid start date");
-          }
-          baseWhere.createdAt.gte = start;
-        }
-
-        if (endDate) {
-          const end = new Date(`${endDate}T00:00:00`);
-          if (Number.isNaN(end.getTime())) {
-            throw new Error("Invalid end date");
-          }
-          end.setDate(end.getDate() + 1);
-          baseWhere.createdAt.lt = end;
-        }
-      }
-
-      // Counts and filtered records
-      const [enquiries, totalRecords, total, today, thisMonth] =
-        await Promise.all([
-          prisma.healingEnquiry.findMany({
-            where: baseWhere,
-            orderBy: {
-              createdAt: "desc",
-            },
-            skip,
-            take: pageSize,
-          }),
-
-          prisma.healingEnquiry.count({
-            where: baseWhere,
-          }),
-
-          prisma.healingEnquiry.count({
-            where: { tag: "ENQUIRY" },
-          }),
-
-          prisma.healingEnquiry.count({
-            where: {
-              tag: "ENQUIRY",
-              createdAt: {
-                gte: startOfToday,
-                lt: startOfTomorrow,
-              },
-            },
-          }),
-
-          prisma.healingEnquiry.count({
-            where: {
-              tag: "ENQUIRY",
-              createdAt: {
-                gte: startOfMonth,
-                lt: now,
-              },
-            },
-          }),
-        ]);
-
-      return {
-        enquiries,
-        stats: {
-          total,
-          today,
-          thisMonth,
-        },
-        totalRecords,
-        currentPage,
-        totalPages: Math.ceil(totalRecords / pageSize),
-      };
-    },
+   
   },
 
   Blog: {
