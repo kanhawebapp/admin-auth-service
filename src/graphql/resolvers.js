@@ -7090,7 +7090,7 @@ export const resolvers = {
      getHealingEnquiries: async (
       _,
       { search = "", startDate, endDate, page = 1, limit = 10 },
-      { prisma, user },
+      { prisma },
     ) => {
       if (!prisma) {
         throw new Error("Prisma client not found");
