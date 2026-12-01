@@ -23,7 +23,12 @@ import redis from "../config/redis.js";
 const PG_RATE = 2.118644;
 const GST_RATE = 18;
 const COMPANY_STATE = "Delhi";
-
+const slugify = (value) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 const getFilterDate = (filter) => {
   const now = new Date();
 
@@ -7245,7 +7250,13 @@ const searchValue = (search ?? "").trim();
     throw new Error(error.message || "Unable to fetch healing enquiries");
   }
 },
-
+getLanguages: async () => {
+  return prisma.language.findMany({
+    orderBy: {
+      sortOrder: "asc",
+    },
+  });
+},
   },
 
   // **********************************************START MUTATION**********************************
@@ -12004,7 +12015,63 @@ const searchValue = (search ?? "").trim();
         throw new Error(error.message || "Failed to delete live stream");
       }
     },
+createLanguage: async (_, { input }) => {
+  const name = input.name.trim();
 
+  if (!name) {
+    throw new Error("Language name is required");
+  }
+
+  const slug = slugify(name);
+
+  return prisma.language.create({
+    data: {
+      name,
+      slug,
+      sortOrder: input.sortOrder ?? 0,
+    },
+  });
+},
+
+updateLanguage: async (_, { input }) => {
+  const name = input.name.trim();
+
+  if (!name) {
+    throw new Error("Language name is required");
+  }
+
+  return prisma.language.update({
+    where: {
+      id: input.id,
+    },
+    data: {
+      name,
+      slug: slugify(name),
+      sortOrder: input.sortOrder ?? 0,
+    },
+  });
+},
+
+deleteLanguage: async (_, { id }) => {
+  await prisma.language.delete({
+    where: {
+      id,
+    },
+  });
+
+  return true;
+},
+
+updateLanguageStatus: async (_, { id, status }) => {
+  return prisma.language.update({
+    where: {
+      id,
+    },
+    data: {
+      isActive: status,
+    },
+  });
+},
    
   },
 

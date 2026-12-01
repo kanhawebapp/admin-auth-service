@@ -2878,8 +2878,28 @@ type HealingEnquiry {
     totalRecords: Int!
   }
 
+type Language {
+  id: ID!
+  name: String!
+  slug: String!
+  sortOrder: Int
+  isActive: Boolean!
+  createdAt: String
+  updatedAt: String
+}
 
+input CreateLanguageInput {
+  name: String!
+  sortOrder: Int
+}
+
+input UpdateLanguageInput {
+  id: ID!
+  name: String!
+  sortOrder: Int
+}
   type Query {
+   getLanguages: [Language!]!
   getHealingEnquiries(
       search: String
       startDate: String
@@ -3594,7 +3614,10 @@ getServiceBankPaymentDetails(
         id: ID!
         isActive: Boolean!
     ): Boolean!
-   
+     createLanguage(input: CreateLanguageInput!): Language!
+  updateLanguage(input: UpdateLanguageInput!): Language!
+  deleteLanguage(id: ID!): Boolean!
+  updateLanguageStatus(id: ID!, status: Boolean!): Language!
 
   }
 `;
