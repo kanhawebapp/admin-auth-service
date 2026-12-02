@@ -210,10 +210,10 @@ const typeDefs = gql`
     isEligibleAudio: Boolean!
     isDeleted: Boolean!
 
-    isGlobalChat: Boolean!
-    isGlobalCall: Boolean!
-    #isGlobalLive: Boolean!
-    #isGlobalPromotional: Boolean!
+    isGlobalChat: Boolean
+    isGlobalCall: Boolean
+    isGlobalLive: Boolean
+    isGlobalPromotional: Boolean
 
     deletedAt: DateTime
     deletedById: String
@@ -603,36 +603,36 @@ const typeDefs = gql`
   }
 
   type Service {
-  id: ID!
-  name: String!
-  slug: String!
+    id: ID!
+    name: String!
+    slug: String!
 
-  image: String
-  description: String
-  longText: String
-  details: String
+    image: String
+    description: String
+    longText: String
+    details: String
 
-  highlights: [String!]
-  benefits: [ServiceBenefit!]
+    highlights: [String!]
+    benefits: [ServiceBenefit!]
 
-  duration: String
-  mode: String
-  bestFor: String
-  practitioner: String
+    duration: String
+    mode: String
+    bestFor: String
+    practitioner: String
 
-  howItWorks: [String!]
-  faqs: [ServiceFAQ!]
-  testimonials: [ServiceTestimonial!]
+    howItWorks: [String!]
+    faqs: [ServiceFAQ!]
+    testimonials: [ServiceTestimonial!]
 
-  seoTitle: String
-  metaDescription: String
-  primaryKeyword: String
-  supportingKeywords: String
+    seoTitle: String
+    metaDescription: String
+    primaryKeyword: String
+    supportingKeywords: String
 
-  price: Float
-  category: Category
-  isActive: Boolean!
-}
+    price: Float
+    category: Category
+    isActive: Boolean!
+  }
 
   input CreateCategoryInput {
     name: String!
@@ -641,92 +641,92 @@ const typeDefs = gql`
   }
 
   input CreateServiceInput {
-  name: String!
-  slug: String!
-  image: String
-  description: String
-  longText: String
-  details: String
+    name: String!
+    slug: String!
+    image: String
+    description: String
+    longText: String
+    details: String
 
-  highlights: [String!]
-  benefits: [ServiceBenefitInput!]
+    highlights: [String!]
+    benefits: [ServiceBenefitInput!]
 
-  duration: String
-  mode: String
-  bestFor: String
-  practitioner: String
+    duration: String
+    mode: String
+    bestFor: String
+    practitioner: String
 
-  howItWorks: [String!]
-  faqs: [ServiceFAQInput!]
-  testimonials: [ServiceTestimonialInput!]
+    howItWorks: [String!]
+    faqs: [ServiceFAQInput!]
+    testimonials: [ServiceTestimonialInput!]
 
-  seoTitle: String
-  metaDescription: String
-  primaryKeyword: String
-  supportingKeywords: String
+    seoTitle: String
+    metaDescription: String
+    primaryKeyword: String
+    supportingKeywords: String
 
-  price: Float
-  categoryId: String
-}
+    price: Float
+    categoryId: String
+  }
 
-type ServiceBenefit {
-  title: String!
-  description: String!
-}
+  type ServiceBenefit {
+    title: String!
+    description: String!
+  }
 
-type ServiceFAQ {
-  question: String!
-  answer: String!
-}
+  type ServiceFAQ {
+    question: String!
+    answer: String!
+  }
 
-type ServiceTestimonial {
-  content: String!
-  clientName: String
-}
+  type ServiceTestimonial {
+    content: String!
+    clientName: String
+  }
 
-input ServiceBenefitInput {
-  title: String!
-  description: String!
-}
+  input ServiceBenefitInput {
+    title: String!
+    description: String!
+  }
 
-input ServiceFAQInput {
-  question: String!
-  answer: String!
-}
+  input ServiceFAQInput {
+    question: String!
+    answer: String!
+  }
 
-input UpdateServiceInput {
-  name: String
-  slug: String
-  image: String
-  description: String
-  longText: String
-  details: String
+  input UpdateServiceInput {
+    name: String
+    slug: String
+    image: String
+    description: String
+    longText: String
+    details: String
 
-  highlights: [String!]
-  benefits: [ServiceBenefitInput!]
+    highlights: [String!]
+    benefits: [ServiceBenefitInput!]
 
-  duration: String
-  mode: String
-  bestFor: String
-  practitioner: String
+    duration: String
+    mode: String
+    bestFor: String
+    practitioner: String
 
-  howItWorks: [String!]
-  faqs: [ServiceFAQInput!]
-  testimonials: [ServiceTestimonialInput!]
+    howItWorks: [String!]
+    faqs: [ServiceFAQInput!]
+    testimonials: [ServiceTestimonialInput!]
 
-  seoTitle: String
-  metaDescription: String
-  primaryKeyword: String
-  supportingKeywords: String
+    seoTitle: String
+    metaDescription: String
+    primaryKeyword: String
+    supportingKeywords: String
 
-  price: Float
-  categoryId: String
-}
+    price: Float
+    categoryId: String
+  }
 
-input ServiceTestimonialInput {
-  content: String!
-  clientName: String
-}
+  input ServiceTestimonialInput {
+    content: String!
+    clientName: String
+  }
 
   input ServiceAstrologerInput {
     astrologerId: ID!
@@ -2620,45 +2620,45 @@ input ServiceTestimonialInput {
   }
 
   input LiveGiftTransactionFilterInput {
-  senderId: ID
-  astrologerId: ID
-  streamId: ID
-  giftId: ID
-  status: String
-  startDate: String
-  endDate: String
-}
+    senderId: ID
+    astrologerId: ID
+    streamId: ID
+    giftId: ID
+    status: String
+    startDate: String
+    endDate: String
+  }
 
-type LiveGiftTransaction {
-  id: ID!
-  streamId: ID!
-  senderId: ID!
-  astrologerId: ID!
-  giftId: ID!
+  type LiveGiftTransaction {
+    id: ID!
+    streamId: ID!
+    senderId: ID!
+    astrologerId: ID!
+    giftId: ID!
 
-  # Gift details
-  giftName: String
-  giftImage: String
-  giftAmount: Int
+    # Gift details
+    giftName: String
+    giftImage: String
+    giftAmount: Int
 
-  # Sender and receiver details
-  userName: String
-  astrologerName: String
+    # Sender and receiver details
+    userName: String
+    astrologerName: String
 
-  quantity: Int!
-  totalCoins: Float!
-  status: String!
-  createdAt: String!
-}
+    quantity: Int!
+    totalCoins: Float!
+    status: String!
+    createdAt: String!
+  }
 
-type LiveGiftTransactionPagination {
-  transactions: [LiveGiftTransaction!]!
-  totalRecords: Int!
-  totalPages: Int!
-  currentPage: Int!
-  limit: Int!
-  totalCoins: Float!
-}
+  type LiveGiftTransactionPagination {
+    transactions: [LiveGiftTransaction!]!
+    totalRecords: Int!
+    totalPages: Int!
+    currentPage: Int!
+    limit: Int!
+    totalCoins: Float!
+  }
 
   type RunningLiveStreamAstrologer {
     id: ID!
@@ -2695,170 +2695,168 @@ type LiveGiftTransactionPagination {
   #--------END LIVE STREAMING---------
 
   # ==========================================
-# Service Bank Payment Log
-# ==========================================
+  # Service Bank Payment Log
+  # ==========================================
 
-type ServicesBankPaymentLog {
-  id: ID!
-  userId: String!
-  serviceType: String!
-  serviceId: String!
-  bookingId: String
-  serviceName: String
+  type ServicesBankPaymentLog {
+    id: ID!
+    userId: String!
+    serviceType: String!
+    serviceId: String!
+    bookingId: String
+    serviceName: String
 
-  # Payment details
-  amount: Float!
-  provider: String!
-  razorpayOrderId: String!
-  razorpayPaymentId: String
-  status: String!
+    # Payment details
+    amount: Float!
+    provider: String!
+    razorpayOrderId: String!
+    razorpayPaymentId: String
+    status: String!
 
-  # Invoice details
-  invoiceNo: String
+    # Invoice details
+    invoiceNo: String
 
-  # GST details
-  taxableAmount: Float
-  gstRate: Float
-  cgst: Float
-  sgst: Float
-  igst: Float
-  totalTax: Float
-  totalAmount: Float
+    # GST details
+    taxableAmount: Float
+    gstRate: Float
+    cgst: Float
+    sgst: Float
+    igst: Float
+    totalTax: Float
+    totalAmount: Float
 
-  # Payment gateway charges
-  pgChargeRate: Float
-  pgCharge: Float
-  pgIgst: Float
-  pgTotal: Float
-  receivableAmount: Float
+    # Payment gateway charges
+    pgChargeRate: Float
+    pgCharge: Float
+    pgIgst: Float
+    pgTotal: Float
+    receivableAmount: Float
 
-  # Location and platform
-  country: String
-  state: String
-  city: String
-  platform: String
+    # Location and platform
+    country: String
+    state: String
+    city: String
+    platform: String
 
-  # Coupon details
-  couponId: String
-  discount: Float
-  cashback: Float
+    # Coupon details
+    couponId: String
+    discount: Float
+    cashback: Float
 
-  # Timestamps
-  createdAt: DateTime!
-  updatedAt: DateTime!
-}
+    # Timestamps
+    createdAt: DateTime!
+    updatedAt: DateTime!
+  }
 
-# ==========================================
-# Pagination and Financial Summary
-# ==========================================
+  # ==========================================
+  # Pagination and Financial Summary
+  # ==========================================
 
-type ServiceBankPaymentSummary {
-  totalRecords: Int!
-  totalPages: Int!
-  currentPage: Int!
-  limit: Int!
+  type ServiceBankPaymentSummary {
+    totalRecords: Int!
+    totalPages: Int!
+    currentPage: Int!
+    limit: Int!
 
-  # Financial totals across all filtered records
-  totalAmount: Float!
-  totalTaxableAmount: Float!
-  totalTax: Float!
-  totalPgCharge: Float!
-  totalPgIgst: Float!
-  totalPgAmount: Float!
-  totalReceivableAmount: Float!
-  totalDiscount: Float!
-  totalCashback: Float!
-}
+    # Financial totals across all filtered records
+    totalAmount: Float!
+    totalTaxableAmount: Float!
+    totalTax: Float!
+    totalPgCharge: Float!
+    totalPgIgst: Float!
+    totalPgAmount: Float!
+    totalReceivableAmount: Float!
+    totalDiscount: Float!
+    totalCashback: Float!
+  }
 
-# ==========================================
-# API Response
-# ==========================================
+  # ==========================================
+  # API Response
+  # ==========================================
 
-type GetServiceBankPaymentDetailsResponse {
-  success: Boolean!
-  message: String!
-  data: [ServicesBankPaymentLog!]!
-  pagination: ServiceBankPaymentSummary!
-}
+  type GetServiceBankPaymentDetailsResponse {
+    success: Boolean!
+    message: String!
+    data: [ServicesBankPaymentLog!]!
+    pagination: ServiceBankPaymentSummary!
+  }
 
+  enum LiveInteractionType {
+    AUDIO
+    VIDEO
+  }
 
-enum LiveInteractionType {
-  AUDIO
-  VIDEO
-}
+  enum LiveInteractionStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+    CANCELLED
+    ENDED
+  }
 
-enum LiveInteractionStatus {
-  PENDING
-  ACCEPTED
-  REJECTED
-  CANCELLED
-  ENDED
-}
+  input LiveInteractionHistorySearchInput {
+    query: String
+    sessionId: String
+    astrologerName: String
+    userId: String
+    astrologerId: String
+    status: LiveInteractionStatus
+    interactionType: LiveInteractionType
 
-input LiveInteractionHistorySearchInput {
-  query: String
-  sessionId: String
-  astrologerName: String
-  userId: String
-  astrologerId: String
-  status: LiveInteractionStatus
-  interactionType: LiveInteractionType
+    filterType: String
+    startDate: String
+    endDate: String
 
-  filterType: String
-  startDate: String
-  endDate: String
+    page: Int
+    limit: Int
+  }
 
-  page: Int
-  limit: Int
-}
+  type LiveInteractionHistoryItem {
+    sessionId: String!
+    liveStreamId: String!
+    agoraUid: Int!
 
-type LiveInteractionHistoryItem {
-  sessionId: String!
-  liveStreamId: String!
-  agoraUid: Int!
+    userId: String!
+    userName: String!
+    mobile: String!
 
-  userId: String!
-  userName: String!
-  mobile: String!
+    astrologerId: String!
+    astrologerName: String!
 
-  astrologerId: String!
-  astrologerName: String!
+    interactionType: LiveInteractionType!
+    status: LiveInteractionStatus!
 
-  interactionType: LiveInteractionType!
-  status: LiveInteractionStatus!
+    ratePerMin: Float!
+    dhwaniEarned: Float!
+    astrologerEarned: Float!
+    chargedCoins: Float!
 
-  ratePerMin: Float!
-  dhwaniEarned: Float!
-  astrologerEarned: Float!
-  chargedCoins: Float!
+    durationSeconds: Int!
+    billableMinutes: Int!
 
-  durationSeconds: Int!
-  billableMinutes: Int!
+    requestedAt: DateTime
+    acceptedAt: DateTime
+    startedAt: DateTime
+    endedAt: DateTime
+    createdAt: DateTime!
+  }
 
-  requestedAt: DateTime
-  acceptedAt: DateTime
-  startedAt: DateTime
-  endedAt: DateTime
-  createdAt: DateTime!
-}
+  type LiveInteractionHistoryResponse {
+    data: [LiveInteractionHistoryItem!]!
 
-type LiveInteractionHistoryResponse {
-  data: [LiveInteractionHistoryItem!]!
+    totalCount: Int!
+    currentPage: Int!
+    totalPages: Int!
 
-  totalCount: Int!
-  currentPage: Int!
-  totalPages: Int!
+    totalCoinsDeducted: Float!
+    totalDhwaniEarned: Float!
+    totalAstrologerEarned: Float!
 
-  totalCoinsDeducted: Float!
-  totalDhwaniEarned: Float!
-  totalAstrologerEarned: Float!
+    totalAudioCalls: Int!
+    totalVideoCalls: Int!
+  }
 
-  totalAudioCalls: Int!
-  totalVideoCalls: Int!
-}
-
-
-type HealingEnquiry {
+  type HealingEnquiry {
     id: ID!
     name: String!
     phone: String!
@@ -2883,36 +2881,36 @@ type HealingEnquiry {
     totalRecords: Int!
   }
 
-type Language {
-  id: ID!
-  name: String!
-  slug: String!
-  sortOrder: Int
-  isActive: Boolean!
-  createdAt: String
-  updatedAt: String
-}
+  type Language {
+    id: ID!
+    name: String!
+    slug: String!
+    sortOrder: Int
+    isActive: Boolean!
+    createdAt: String
+    updatedAt: String
+  }
 
-input CreateLanguageInput {
-  name: String!
-  sortOrder: Int
-}
+  input CreateLanguageInput {
+    name: String!
+    sortOrder: Int
+  }
 
-input UpdateLanguageInput {
-  id: ID!
-  name: String!
-  sortOrder: Int
-}
+  input UpdateLanguageInput {
+    id: ID!
+    name: String!
+    sortOrder: Int
+  }
   type Query {
-   getLanguages: [Language!]!
-  getHealingEnquiries(
+    getLanguages: [Language!]!
+    getHealingEnquiries(
       search: String
       startDate: String
       endDate: String
       page: Int
       limit: Int
     ): HealingEnquiryResponse!
-    
+
     getEndedLiveStreams(
       page: Int = 1
       limit: Int = 20
@@ -3177,47 +3175,46 @@ input UpdateLanguageInput {
 
     getRunningLiveStreams: [RunningLiveStream!]!
 
-getServiceBankPaymentDetails(
-  # Pagination
-  page: Int = 1
-  limit: Int = 10
+    getServiceBankPaymentDetails(
+      # Pagination
+      page: Int = 1
+      limit: Int = 10
 
-  # Payment filters
-  serviceType: String
-  status: String
-  provider: String
+      # Payment filters
+      serviceType: String
+      status: String
+      provider: String
 
-  # Related IDs
-  userId: String
-  serviceId: String
-  bookingId: String
+      # Related IDs
+      userId: String
+      serviceId: String
+      bookingId: String
 
-  # Razorpay filters
-  razorpayOrderId: String
-  razorpayPaymentId: String
-  invoiceNo: String
+      # Razorpay filters
+      razorpayOrderId: String
+      razorpayPaymentId: String
+      invoiceNo: String
 
-  # Location filters
-  country: String
-  state: String
-  city: String
-  platform: String
+      # Location filters
+      country: String
+      state: String
+      city: String
+      platform: String
 
-  # Coupon filter
-  couponId: String
+      # Coupon filter
+      couponId: String
 
-  # Search across identifiers
-  search: String
+      # Search across identifiers
+      search: String
 
-  # Date range
-  startDate: DateTime
-  endDate: DateTime
-): GetServiceBankPaymentDetailsResponse!
+      # Date range
+      startDate: DateTime
+      endDate: DateTime
+    ): GetServiceBankPaymentDetailsResponse!
 
- getLiveInteractionHistory(
-    searchInput: LiveInteractionHistorySearchInput
-  ): LiveInteractionHistoryResponse!
-
+    getLiveInteractionHistory(
+      searchInput: LiveInteractionHistorySearchInput
+    ): LiveInteractionHistoryResponse!
   }
 
   type Mutation {
@@ -3615,22 +3612,18 @@ getServiceBankPaymentDetails(
       scheduledEndAt: String!
     ): LiveStream!
 
-     updateServiceStatus(
-        id: ID!
-        isActive: Boolean!
-    ): Boolean!
-     createLanguage(input: CreateLanguageInput!): Language!
-  updateLanguage(input: UpdateLanguageInput!): Language!
-  deleteLanguage(id: ID!): Boolean!
-  updateLanguageStatus(id: ID!, status: Boolean!): Language!
-  updateAstrologerGlobalAvailability(
-  astrologerId: String!
-  isGlobalCall: Boolean
-  isGlobalChat: Boolean
-  isGlobalLive: Boolean
-  isGlobalPromotional: Boolean
-): Astrologer
-
+    updateServiceStatus(id: ID!, isActive: Boolean!): Boolean!
+    createLanguage(input: CreateLanguageInput!): Language!
+    updateLanguage(input: UpdateLanguageInput!): Language!
+    deleteLanguage(id: ID!): Boolean!
+    updateLanguageStatus(id: ID!, status: Boolean!): Language!
+    updateAstrologerGlobalAvailability(
+      astrologerId: String!
+      isGlobalCall: Boolean
+      isGlobalChat: Boolean
+      isGlobalLive: Boolean
+      isGlobalPromotional: Boolean
+    ): Astrologer
   }
 `;
 
