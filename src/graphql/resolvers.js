@@ -9196,9 +9196,19 @@ getLanguages: async () => {
       });
     },
 
-    updateAstrologerGlobalAvailability: async (_, data, context) => {
+updateAstrologerGlobalAvailability: async (_, data, context) => {
   const { prisma } = context;
   const { astrologerId, ...updateData } = data;
+
+  // Global Chat ON => Eligible Chat OFF
+  if (updateData.isGlobalChat === true) {
+    updateData.isEligibleChat = false;
+  }
+
+  // Global Call ON => Eligible Call OFF
+  if (updateData.isGlobalCall === true) {
+    updateData.isEligibleCall = false;
+  }
 
   return prisma.astrologer.update({
     where: {
