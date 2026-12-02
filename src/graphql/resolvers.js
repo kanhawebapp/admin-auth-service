@@ -9200,14 +9200,14 @@ updateAstrologerGlobalAvailability: async (_, data, context) => {
   const { prisma } = context;
   const { astrologerId, ...updateData } = data;
 
-  // Global Chat ON => Eligible Chat OFF
-  if (updateData.isGlobalChat === true) {
-    updateData.isEligibleChat = false;
+  // Global Chat ON/OFF
+  if (updateData.isGlobalChat !== undefined) {
+    updateData.isEligibleChat = !updateData.isGlobalChat;
   }
 
-  // Global Call ON => Eligible Call OFF
-  if (updateData.isGlobalCall === true) {
-    updateData.isEligibleCall = false;
+  // Global Call ON/OFF
+  if (updateData.isGlobalCall !== undefined) {
+    updateData.isEligibleCall = !updateData.isGlobalCall;
   }
 
   return prisma.astrologer.update({

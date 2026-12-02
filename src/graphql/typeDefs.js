@@ -3617,13 +3617,17 @@ const typeDefs = gql`
     updateLanguage(input: UpdateLanguageInput!): Language!
     deleteLanguage(id: ID!): Boolean!
     updateLanguageStatus(id: ID!, status: Boolean!): Language!
-    updateAstrologerGlobalAvailability(
-      astrologerId: String!
-      isGlobalCall: Boolean
-      isGlobalChat: Boolean
-      isGlobalLive: Boolean
-      isGlobalPromotional: Boolean
-    ): Astrologer
+ updateAstrologerGlobalAvailability(
+  astrologerId: $astrologerId
+  isGlobalCall: $isGlobalCall
+  isGlobalChat: $isGlobalChat
+) {
+  id
+  isGlobalCall
+  isGlobalChat
+  isEligibleCall
+  isEligibleChat
+}
   }
 `;
 
