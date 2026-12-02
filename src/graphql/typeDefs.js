@@ -181,7 +181,7 @@ const typeDefs = gql`
     experience: Int!
 
     about: String
-
+    rank: Int!
     languages: [String!]!
     skills: [String!]!
     problems: [String!]!
@@ -3617,11 +3617,13 @@ const typeDefs = gql`
     updateLanguage(input: UpdateLanguageInput!): Language!
     deleteLanguage(id: ID!): Boolean!
     updateLanguageStatus(id: ID!, status: Boolean!): Language!
-updateAstrologerGlobalAvailability(
-  astrologerId: String!
-  isGlobalCall: Boolean
-  isGlobalChat: Boolean
-): Astrologer
+    updateAstrologerGlobalAvailability(
+      astrologerId: String!
+      isGlobalCall: Boolean
+      isGlobalChat: Boolean
+    ): Astrologer
+
+    updateAstrologerRank(id: String!, rank: Int!): Astrologer!
   }
 `;
 

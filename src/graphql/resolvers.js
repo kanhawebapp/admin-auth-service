@@ -12094,6 +12094,32 @@ updateLanguageStatus: async (_, { id, status }) => {
     },
   });
 },
+
+updateAstrologerRank: async (_, { id, rank }) => {
+  try {
+    if (!id) {
+      throw new Error("Astrologer ID is required");
+    }
+
+    if (!Number.isInteger(rank) || rank < 0) {
+      throw new Error("Rank must be a valid non-negative integer");
+    }
+
+    const astrologer = await prisma.astrologer.update({
+      where: {
+        id,
+      },
+      data: {
+        rank,
+      },
+    });
+
+    return astrologer;
+  } catch (error) {
+    console.error("Update Astrologer Rank Error:", error);
+    throw new Error(error.message || "Failed to update astrologer rank");
+  }
+},
    
   },
 

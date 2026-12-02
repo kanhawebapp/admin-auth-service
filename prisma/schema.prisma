@@ -260,7 +260,7 @@ model Astrologer {
   displayName String
 
   refreshToken String? @db.Text
-
+rank Int @default(0)
   languages String[]
   skills    String[]
   problems  String[]
