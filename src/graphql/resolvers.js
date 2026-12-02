@@ -9196,6 +9196,18 @@ getLanguages: async () => {
       });
     },
 
+    updateAstrologerGlobalAvailability: async (_, data, context) => {
+  const { prisma } = context;
+  const { astrologerId, ...updateData } = data;
+
+  return prisma.astrologer.update({
+    where: {
+      id: astrologerId,
+    },
+    data: updateData,
+  });
+},
+
     // ================= DELETE ASTROLOGER =================
 
     deleteAstrologer: async (_, { astrologerId, deleteRemark }, context) => {

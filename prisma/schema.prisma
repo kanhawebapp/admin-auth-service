@@ -293,6 +293,11 @@ model Astrologer {
   isEligibleVideo Boolean @default(false)
   isEligibleAudio Boolean @default(false)
 
+  isGlobalChat  Boolean @default(false)
+  isGlobalCall  Boolean @default(false)
+  //isGlobalLive         Boolean @default(false)
+  //isGlobalPromotional  Boolean @default(false)
+
   isCallActive Boolean @default(false)
   isChatActive Boolean @default(false)
   isLiveActive Boolean @default(false)
@@ -2202,14 +2207,4 @@ model HealingEnquiry {
   @@index([phone])
   @@index([tag])
   @@index([createdAt])
-}
-model Language {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  slug      String   @unique
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }

@@ -210,6 +210,11 @@ const typeDefs = gql`
     isEligibleAudio: Boolean!
     isDeleted: Boolean!
 
+    isGlobalChat: Boolean!
+    isGlobalCall: Boolean!
+    #isGlobalLive: Boolean!
+    #isGlobalPromotional: Boolean!
+
     deletedAt: DateTime
     deletedById: String
     deletedByName: String
@@ -3618,6 +3623,13 @@ getServiceBankPaymentDetails(
   updateLanguage(input: UpdateLanguageInput!): Language!
   deleteLanguage(id: ID!): Boolean!
   updateLanguageStatus(id: ID!, status: Boolean!): Language!
+  updateAstrologerGlobalAvailability(
+  astrologerId: String!
+  isGlobalCall: Boolean
+  isGlobalChat: Boolean
+  isGlobalLive: Boolean
+  isGlobalPromotional: Boolean
+): Astrologer
 
   }
 `;
