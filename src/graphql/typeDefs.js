@@ -917,20 +917,24 @@ const typeDefs = gql`
     ORIGINAL
   }
 
-  type PricingConfig {
-    id: ID!
-    isGlobalOfferEnabled: Boolean
-    globalChatPrice: Int
-    globalCallPrice: Int
+type PricingConfig {
+  id: ID!
 
-    isFirstOfferEnabled: Boolean
-    firstChatPrice: Int
-    firstCallPrice: Int
+  isGlobalOfferEnabled: Boolean
+  globalChatPrice: Int
+  globalCallPrice: Int
+  globalTime: Int
 
-    isSecondOfferEnabled: Boolean
-    secondChatPrice: Int
-    secondCallPrice: Int
-  }
+  isFirstOfferEnabled: Boolean
+  firstChatPrice: Int
+  firstCallPrice: Int
+  firstTime: Int
+
+  isSecondOfferEnabled: Boolean
+  secondChatPrice: Int
+  secondCallPrice: Int
+  secondTime: Int
+}
 
   type UserOfferUsage {
     userId: String!
@@ -2959,7 +2963,7 @@ const typeDefs = gql`
     #pricing config #
     getOfferAnalytics: OfferAnalytics
 
-    getPricingConfig: PricingConfig
+   getPricingConfig: PricingConfig
     getAdminPreviewPrice: FinalPrice
     getFinalPrice(astrologerId: String!): FinalPrice
 
@@ -3413,18 +3417,24 @@ const typeDefs = gql`
     ): AstrologerApplication
 
     # pricing config mutation #
-    updatePricingConfig(
-      isGlobalOfferEnabled: Boolean
-      globalChatPrice: Int
-      globalCallPrice: Int
-      isFirstOfferEnabled: Boolean
-      firstChatPrice: Int
-      firstCallPrice: Int
+    
+updatePricingConfig(
+  isGlobalOfferEnabled: Boolean
+  globalChatPrice: Int
+  globalCallPrice: Int
+  globalTime: Int
 
-      isSecondOfferEnabled: Boolean
-      secondChatPrice: Int
-      secondCallPrice: Int
-    ): PricingConfig
+  isFirstOfferEnabled: Boolean
+  firstChatPrice: Int
+  firstCallPrice: Int
+  firstTime: Int
+
+  isSecondOfferEnabled: Boolean
+  secondChatPrice: Int
+  secondCallPrice: Int
+  secondTime: Int
+): PricingConfig
+
 
     markOfferUsed(userId: String!): Boolean
 
