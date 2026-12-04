@@ -11379,50 +11379,85 @@ updateAstrologerGlobalAvailability: async (_, data, context) => {
       return true;
     },
 
-    updateReviewComment: async (
-      _,
-      { reviewId, comment, rating },
-      { prisma },
-    ) => {
-      const review = await prisma.review.update({
-        where: {
-          id: reviewId,
-        },
-        data: {
-          ...(comment !== undefined && { comment }),
-          ...(rating !== undefined && { rating }),
-        },
-        include: {
-          user: true,
-          astrologer: true,
-          session: true,
-        },
-      });
+ updateReviewComment: async (
+  _,
+  { reviewId, comment, rating },
+  { prisma },
+) => {
+  try {
+    // Validate rating if provided
+    if (rating !== undefined && (rating < 1 || rating > 5)) {
+      throw new Error("Rating must be between 1 and 5");
+    }
 
-      return {
-        reviewId: review.id,
+    // Update review
+    const review = await prisma.review.update({
+      where: {
+        id: reviewId,
+      },
+      data: {
+        ...(comment !== undefined && { comment }),
+        ...(rating !== undefined && { rating }),
+      },
+      include: {
+        user: true,
+        astrologer: true,
+        session: true,
+      },
+    });
 
-        sessionId: review.session?.id || null,
+    const astrologerId = review.astrologerId;
 
-        userId: review.user?.id || null,
-        userName: review.userName || review.user?.name || "",
-        mobile: review.user?.mobile || "",
+    // Calculate average rating (exclude flagged reviews)
+    const avgRating = await prisma.review.aggregate({
+      where: {
+        astrologerId,
+        isFlagged: true,
+      },
+      _avg: {
+        rating: true,
+      },
+    });
 
-        astrologerId: review.astrologer?.id || null,
-        astrologerName: review.astrologer?.name || "",
-        displayName: review.astrologer?.displayName || "",
+    // Update astrologer rating
+    await prisma.astrologer.update({
+      where: {
+        id: astrologerId,
+      },
+      data: {
+        rating: avgRating._avg.rating || 0,
+      },
+    });
 
-        sessionType: review.session?.type || "",
-        sessionStatus: review.session?.status || "",
+    return {
+      reviewId: review.id,
 
-        isFlagged: review.isFlagged,
-        rating: review.rating,
+      sessionId: review.session?.id || null,
 
-        comment: review.comment,
+      userId: review.user?.id || null,
+      userName: review.userName || review.user?.name || "",
+      mobile: review.user?.mobile || "",
 
-        createdAt: review.createdAt,
-      };
-    },
+      astrologerId: review.astrologer?.id || null,
+      astrologerName: review.astrologer?.name || "",
+      displayName: review.astrologer?.displayName || "",
+
+      sessionType: review.session?.type || "",
+      sessionStatus: review.session?.status || "",
+
+      isFlagged: review.isFlagged,
+      rating: review.rating,
+
+      comment: review.comment,
+
+      createdAt: review.createdAt,
+    };
+
+  } catch (error) {
+    console.error("updateReviewComment error:", error);
+    throw new Error(error.message || "Failed to update review");
+  }
+},
     updateGiftStatus: async (_, { id, status }, { prisma }) => {
       if (!["active", "inactive"].includes(status)) {
         throw new Error("Invalid status");
