@@ -11425,7 +11425,7 @@ updateAstrologerGlobalAvailability: async (_, data, context) => {
         id: astrologerId,
       },
       data: {
-        rating: avgRating._avg.rating || 0,
+        rating: Number((avgRating._avg.rating || 0).toFixed(2)),
       },
     });
 
