@@ -2178,7 +2178,7 @@ type AstrologerGiftHistoryResponse {
   totalCount: Int
   currentPage: Int
   totalPages: Int
-  data: [AstrologerGiftTransaction]
+  data: [AstrologerGift]
 }
   type AstrologerGift {
     id: ID!
