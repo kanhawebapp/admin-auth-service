@@ -2174,10 +2174,12 @@ type PricingConfig {
 
     createdAt: String!
   }
-  type AstrologerGiftHistoryResponse {
-    data: [AstrologerGift!]!
-    totalCount: Int!
-  }
+type AstrologerGiftHistoryResponse {
+  totalCount: Int
+  currentPage: Int
+  totalPages: Int
+  data: [AstrologerGiftTransaction]
+}
   type AstrologerGift {
     id: ID!
     coins: Int
