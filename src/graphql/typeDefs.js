@@ -2733,7 +2733,7 @@ type AstrologerGift {
 
   createdAt: String!
 }
-  type GiftHistoryResponse {
+  type GiftHistoryRes {
   totalCount: Int!
   currentPage: Int!
   totalPages: Int!
@@ -2994,7 +2994,7 @@ type AstrologerGift {
     getGiftHistory(
     page: Int = 1
     limit: Int = 20
-  ): GiftHistoryResponse!
+  ): GiftHistoryRes!
     freeServices: [FreeService!]!
     getAppVersions: [AppVersion!]!
     getLatestAppVersion(platform: PlatformType!): AppVersion
