@@ -4645,64 +4645,72 @@ getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
         throw new Error(error.message);
       }
     },
-    getAstrologerGiftHistory: async (
-      _,
-      { astrologerId, page = 1, limit = 20 },
-    ) => {
-      const skip = (page - 1) * limit;
+   
+getAstrologerGiftHistory: async (
+  _,
+  { page = 1, limit = 20 },
+  { prisma },
+) => {
+  try {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.min(Math.max(1, limit), 100);
+    const skip = (safePage - 1) * safeLimit;
 
-      const where = {
-        astrologerWallet: {
-          astrologerId,
-        },
+    // Fetch gifts received by ALL astrologers
+    const where = {
+      description: {
+        startsWith: "Gift Received",
+      },
+    };
 
-        description: {
-          startsWith: "Gift Received",
-        },
-      };
-
-      const [data, totalCount] = await Promise.all([
-        prisma.walletTransaction.findMany({
-          where,
-          include: {
-            session: {
-              include: {
-                user: {
-                  select: {
-                    id: true,
-                    name: true,
-                  },
+    const [data, totalCount] = await Promise.all([
+      prisma.walletTransaction.findMany({
+        where,
+        include: {
+          session: {
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  name: true,
                 },
               },
             },
           },
-          orderBy: {
-            createdAt: "desc",
-          },
-          skip,
-          take: limit,
-        }),
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+        skip,
+        take: safeLimit,
+      }),
 
-        prisma.walletTransaction.count({
-          where,
-        }),
-      ]);
+      prisma.walletTransaction.count({
+        where,
+      }),
+    ]);
 
-      return {
-        totalCount,
+    return {
+      totalCount,
+      currentPage: safePage,
+      totalPages: Math.ceil(totalCount / safeLimit),
 
-        data: data.map((item) => ({
-          id: item.id,
-          coins: item.coins,
-          amount: item.amount,
-          description: item.description,
-          createdAt: item.createdAt.toISOString(),
-          sessionId: item.sessionId,
-          userId: item.session?.user?.id,
-          userName: item.session?.user?.name,
-        })),
-      };
-    },
+      data: data.map((item) => ({
+        id: item.id,
+        coins: item.coins,
+        amount: item.amount,
+        description: item.description,
+        createdAt: item.createdAt.toISOString(),
+        sessionId: item.sessionId,
+        userId: item.session?.user?.id || null,
+        userName: item.session?.user?.name || "N/A",
+      })),
+    };
+  } catch (error) {
+    console.error("getAstrologerGiftHistory error:", error);
+    throw new Error(error.message || "Failed to fetch gift history");
+  }
+},
 
     getAstrologerNotices: async (_, __, { astrologer }) => {
       return await prisma.notice.findMany({

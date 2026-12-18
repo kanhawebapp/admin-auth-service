@@ -2948,7 +2948,7 @@ type PricingConfig {
     getCallRecording(sessionId: ID!): CallRecording
     getSessionRemedies(sessionId: String!): [SessionRemedy!]!
     getAstrologerGiftHistory(
-      astrologerId: ID!
+     
       page: Int
       limit: Int
     ): AstrologerGiftHistoryResponse!
