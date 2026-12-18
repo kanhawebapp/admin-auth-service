@@ -4646,35 +4646,35 @@ getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
       }
     },
    
-getAstrologerGiftHistory: async (
-  _,
-  { page = 1, limit = 20 },
-  { prisma },
-) => {
+getAstrologerGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
   try {
     const safePage = Math.max(1, page);
     const safeLimit = Math.min(Math.max(1, limit), 100);
     const skip = (safePage - 1) * safeLimit;
 
-    // Fetch gifts received by ALL astrologers
-    const where = {
-      description: {
-        startsWith: "Gift Received",
-      },
-    };
-
     const [data, totalCount] = await Promise.all([
-      prisma.walletTransaction.findMany({
-        where,
+      prisma.giftHistory.findMany({
         include: {
-          session: {
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
+          user: {
+            select: {
+              id: true,
+              name: true,
+              mobile: true,
+            },
+          },
+          astrologer: {
+            select: {
+              id: true,
+              name: true,
+              displayName: true,
+            },
+          },
+          gift: {
+            select: {
+              id: true,
+              name: true,
+              image: true,
+              amount: true,
             },
           },
         },
@@ -4685,9 +4685,7 @@ getAstrologerGiftHistory: async (
         take: safeLimit,
       }),
 
-      prisma.walletTransaction.count({
-        where,
-      }),
+      prisma.giftHistory.count(),
     ]);
 
     return {
@@ -4697,13 +4695,26 @@ getAstrologerGiftHistory: async (
 
       data: data.map((item) => ({
         id: item.id,
-        coins: item.coins,
-        amount: item.amount,
-        description: item.description,
+
+        // Sender details
+        userId: item.userId,
+        userName: item.user?.name || "N/A",
+        userMobile: item.user?.mobile || null,
+
+        // Receiver details
+        astrologerId: item.astrologerId,
+        astrologerName:
+          item.astrologer?.displayName || item.astrologer?.name || "N/A",
+
+        // Gift details
+        giftId: item.giftId,
+        giftName: item.giftName,
+        giftImage: item.gift?.image || null,
+
+        // Financial details
+        giftPrice: item.giftPrice,
+
         createdAt: item.createdAt.toISOString(),
-        sessionId: item.sessionId,
-        userId: item.session?.user?.id || null,
-        userName: item.session?.user?.name || "N/A",
       })),
     };
   } catch (error) {

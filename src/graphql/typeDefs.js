@@ -2180,16 +2180,23 @@ type AstrologerGiftHistoryResponse {
   totalPages: Int
   data: [AstrologerGift]
 }
-  type AstrologerGift {
-    id: ID!
-    coins: Int
-    amount: Float
-    description: String
-    createdAt: String
-    userName: String
-    userId: ID
-    sessionId: ID
-  }
+type AstrologerGift {
+  id: ID
+
+  userId: String
+  userName: String
+  userMobile: String
+
+  astrologerId: String
+  astrologerName: String
+
+  giftId: String
+  giftName: String
+  giftImage: String
+
+  giftPrice: Float
+  createdAt: String
+}
   type AstrologerFollowerResponse {
     data: [AstrologerFollower!]!
     totalCount: Int!
