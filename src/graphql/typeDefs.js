@@ -2733,6 +2733,11 @@ type AstrologerGift {
 
   createdAt: String!
 }
+  type GiftHistoryFinancialSummary {
+  totalGiftAmount: Float!
+  totalAstrologerCommission: Float!
+  totalDhwaniCommission: Float!
+}
   type GiftHistoryRes {
   totalCount: Int!
   currentPage: Int!
