@@ -2708,6 +2708,41 @@ type AstrologerGift {
   }
   #--------END LIVE STREAMING---------
 
+  type GiftHistoryData {
+  id: ID!
+
+  # Sender details
+  userId: ID!
+  userName: String!
+  userMobile: String
+
+  # Receiver details
+  astrologerId: ID!
+  astrologerName: String!
+
+  # Gift details
+  giftId: ID!
+  giftName: String!
+  giftImage: String
+
+  # Financial details
+  giftPrice: Float!
+  astrologerCommissionPercent: Float!
+  astrologerCommissionAmount: Float!
+  dhwaniCommissionAmount: Float!
+
+  createdAt: String!
+}
+  type GiftHistoryResponse {
+  totalCount: Int!
+  currentPage: Int!
+  totalPages: Int!
+
+  financialSummary: GiftHistoryFinancialSummary!
+
+  data: [GiftHistoryData!]!
+}
+
   # ==========================================
   # Service Bank Payment Log
   # ==========================================
@@ -2956,11 +2991,10 @@ type AstrologerGift {
     getAllWaitingQueues: [AstrologerQueue!]!
     getCallRecording(sessionId: ID!): CallRecording
     getSessionRemedies(sessionId: String!): [SessionRemedy!]!
-    getAstrologerGiftHistory(
-     
-      page: Int
-      limit: Int
-    ): AstrologerGiftHistoryResponse!
+    getGiftHistory(
+    page: Int = 1
+    limit: Int = 20
+  ): GiftHistoryResponse!
     freeServices: [FreeService!]!
     getAppVersions: [AppVersion!]!
     getLatestAppVersion(platform: PlatformType!): AppVersion

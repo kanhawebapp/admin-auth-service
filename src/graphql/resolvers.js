@@ -4646,13 +4646,14 @@ getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
       }
     },
    
-getAstrologerGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
+
+getGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
   try {
     const safePage = Math.max(1, page);
     const safeLimit = Math.min(Math.max(1, limit), 100);
     const skip = (safePage - 1) * safeLimit;
 
-    const [data, totalCount] = await Promise.all([
+    const [data, totalCount, financialSummary] = await Promise.all([
       prisma.giftHistory.findMany({
         include: {
           user: {
@@ -4686,12 +4687,29 @@ getAstrologerGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
       }),
 
       prisma.giftHistory.count(),
+
+      prisma.giftHistory.aggregate({
+        _sum: {
+          giftPrice: true,
+          astrologerCommissionAmount: true,
+          dhwaniCommissionAmount: true,
+        },
+      }),
     ]);
 
     return {
       totalCount,
       currentPage: safePage,
       totalPages: Math.ceil(totalCount / safeLimit),
+
+      // Overall financial summary
+      financialSummary: {
+        totalGiftAmount: financialSummary._sum.giftPrice || 0,
+        totalAstrologerCommission:
+          financialSummary._sum.astrologerCommissionAmount || 0,
+        totalDhwaniCommission:
+          financialSummary._sum.dhwaniCommissionAmount || 0,
+      },
 
       data: data.map((item) => ({
         id: item.id,
@@ -4704,7 +4722,9 @@ getAstrologerGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
         // Receiver details
         astrologerId: item.astrologerId,
         astrologerName:
-          item.astrologer?.displayName || item.astrologer?.name || "N/A",
+          item.astrologer?.displayName ||
+          item.astrologer?.name ||
+          "N/A",
 
         // Gift details
         giftId: item.giftId,
@@ -4714,14 +4734,27 @@ getAstrologerGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
         // Financial details
         giftPrice: item.giftPrice,
 
+        astrologerCommissionPercent:
+          item.astrologerCommissionPercent,
+
+        astrologerCommissionAmount:
+          item.astrologerCommissionAmount,
+
+        dhwaniCommissionAmount:
+          item.dhwaniCommissionAmount,
+
         createdAt: item.createdAt.toISOString(),
       })),
     };
   } catch (error) {
-    console.error("getAstrologerGiftHistory error:", error);
-    throw new Error(error.message || "Failed to fetch gift history");
+    console.error("getGiftHistory error:", error);
+
+    throw new Error(
+      error.message || "Failed to fetch gift history"
+    );
   }
 },
+
 
     getAstrologerNotices: async (_, __, { astrologer }) => {
       return await prisma.notice.findMany({
