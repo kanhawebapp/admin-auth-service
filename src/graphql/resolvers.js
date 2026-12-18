@@ -526,172 +526,171 @@ export const resolvers = {
         throw new Error("Failed to fetch waiting users");
       }
     },
- 
-getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
-  try {
-    const {
-      query,
-      mobile,
-      filterType,
-      minBalance,
-      maxBalance,
-      startDate,
-      endDate,
-      source,
-      page = 1,
-      limit = 10,
-    } = searchInput;
 
-    const safePage = Math.max(page, 1);
-    const safeLimit = Math.min(Math.max(limit, 1), 100);
-    const skip = (safePage - 1) * safeLimit;
+    getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
+      try {
+        const {
+          query,
+          mobile,
+          filterType,
+          minBalance,
+          maxBalance,
+          startDate,
+          endDate,
+          source,
+          page = 1,
+          limit = 10,
+        } = searchInput;
 
-    const where = {};
+        const safePage = Math.max(page, 1);
+        const safeLimit = Math.min(Math.max(limit, 1), 100);
+        const skip = (safePage - 1) * safeLimit;
 
-    // WALLET BALANCE FILTER
-    if (minBalance != null || maxBalance != null) {
-      where.wallet = {
-        balanceCoins: {},
-      };
+        const where = {};
 
-      if (minBalance != null) {
-        where.wallet.balanceCoins.gte = Number(minBalance);
-      }
+        // WALLET BALANCE FILTER
+        if (minBalance != null || maxBalance != null) {
+          where.wallet = {
+            balanceCoins: {},
+          };
 
-      if (maxBalance != null) {
-        where.wallet.balanceCoins.lte = Number(maxBalance);
-      }
-    }
-
-    // NAME / ID / MOBILE SEARCH
-    if (query) {
-      where.OR = [
-        {
-          name: {
-            contains: query,
-            mode: "insensitive",
-          },
-        },
-        {
-          id: {
-            contains: query,
-            mode: "insensitive",
-          },
-        },
-        {
-          mobile: {
-            contains: query,
-          },
-        },
-      ];
-    }
-
-    // MOBILE FILTER
-    if (mobile) {
-      where.mobile = {
-        contains: mobile,
-      };
-    }
-
-    // SOURCE FILTER
-    if (source) {
-      where.source = source;
-    }
-
-    // DATE FILTER
-    if (filterType) {
-      const now = new Date();
-      let start;
-      let end;
-
-      switch (filterType) {
-        case "TODAY":
-          start = new Date();
-          start.setHours(0, 0, 0, 0);
-          end = new Date();
-          break;
-
-        case "WEEK":
-          start = new Date();
-          start.setDate(start.getDate() - 7);
-          end = new Date();
-          break;
-
-        case "MONTH":
-          start = new Date();
-          start.setMonth(start.getMonth() - 1);
-          end = new Date();
-          break;
-
-        case "YEAR":
-          start = new Date();
-          start.setFullYear(start.getFullYear() - 1);
-          end = new Date();
-          break;
-
-        case "CUSTOM":
-          if (startDate) {
-            start = new Date(startDate);
+          if (minBalance != null) {
+            where.wallet.balanceCoins.gte = Number(minBalance);
           }
 
-          if (endDate) {
-            // Include the complete selected end date
-            end = new Date(endDate);
-            end.setDate(end.getDate() + 1);
+          if (maxBalance != null) {
+            where.wallet.balanceCoins.lte = Number(maxBalance);
           }
-          break;
-      }
-
-      if (start || end) {
-        where.createdAt = {};
-
-        if (start) {
-          where.createdAt.gte = start;
         }
 
-        if (end) {
-          where.createdAt.lt = end;
+        // NAME / ID / MOBILE SEARCH
+        if (query) {
+          where.OR = [
+            {
+              name: {
+                contains: query,
+                mode: "insensitive",
+              },
+            },
+            {
+              id: {
+                contains: query,
+                mode: "insensitive",
+              },
+            },
+            {
+              mobile: {
+                contains: query,
+              },
+            },
+          ];
         }
+
+        // MOBILE FILTER
+        if (mobile) {
+          where.mobile = {
+            contains: mobile,
+          };
+        }
+
+        // SOURCE FILTER
+        if (source) {
+          where.source = source;
+        }
+
+        // DATE FILTER
+        if (filterType) {
+          const now = new Date();
+          let start;
+          let end;
+
+          switch (filterType) {
+            case "TODAY":
+              start = new Date();
+              start.setHours(0, 0, 0, 0);
+              end = new Date();
+              break;
+
+            case "WEEK":
+              start = new Date();
+              start.setDate(start.getDate() - 7);
+              end = new Date();
+              break;
+
+            case "MONTH":
+              start = new Date();
+              start.setMonth(start.getMonth() - 1);
+              end = new Date();
+              break;
+
+            case "YEAR":
+              start = new Date();
+              start.setFullYear(start.getFullYear() - 1);
+              end = new Date();
+              break;
+
+            case "CUSTOM":
+              if (startDate) {
+                start = new Date(startDate);
+              }
+
+              if (endDate) {
+                // Include the complete selected end date
+                end = new Date(endDate);
+                end.setDate(end.getDate() + 1);
+              }
+              break;
+          }
+
+          if (start || end) {
+            where.createdAt = {};
+
+            if (start) {
+              where.createdAt.gte = start;
+            }
+
+            if (end) {
+              where.createdAt.lt = end;
+            }
+          }
+        }
+
+        // FETCH USERS + FILTERED COUNT
+        const [users, totalCount] = await Promise.all([
+          prisma.user.findMany({
+            where,
+            skip,
+            take: safeLimit,
+            orderBy: {
+              createdAt: "desc",
+            },
+            include: {
+              wallet: true,
+            },
+          }),
+
+          prisma.user.count({
+            where,
+          }),
+        ]);
+
+        const enrichedUsers = users.map((user) => ({
+          ...user,
+          userCoins: user.wallet?.balanceCoins || 0,
+          lockedCoins: user.wallet?.lockedCoins || 0,
+        }));
+
+        return {
+          data: enrichedUsers,
+          totalCount,
+          currentPage: safePage,
+          totalPages: Math.ceil(totalCount / safeLimit),
+        };
+      } catch (error) {
+        console.error("getUsersListBySearch error:", error);
+        throw new Error("Failed to fetch users");
       }
-    }
-
-    // FETCH USERS + FILTERED COUNT
-    const [users, totalCount] = await Promise.all([
-      prisma.user.findMany({
-        where,
-        skip,
-        take: safeLimit,
-        orderBy: {
-          createdAt: "desc",
-        },
-        include: {
-          wallet: true,
-        },
-      }),
-
-      prisma.user.count({
-        where,
-      }),
-    ]);
-
-    const enrichedUsers = users.map((user) => ({
-      ...user,
-      userCoins: user.wallet?.balanceCoins || 0,
-      lockedCoins: user.wallet?.lockedCoins || 0,
-    }));
-
-    return {
-      data: enrichedUsers,
-      totalCount,
-      currentPage: safePage,
-      totalPages: Math.ceil(totalCount / safeLimit),
-    };
-  } catch (error) {
-    console.error("getUsersListBySearch error:", error);
-    throw new Error("Failed to fetch users");
-  }
-},
-
+    },
 
     getAstrologerListBySearch: async (_, { searchInput }, context) => {
       const { prisma } = context;
@@ -4645,116 +4644,133 @@ getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
         throw new Error(error.message);
       }
     },
-   
 
-getGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
-  try {
-    const safePage = Math.max(1, page);
-    const safeLimit = Math.min(Math.max(1, limit), 100);
-    const skip = (safePage - 1) * safeLimit;
+    getGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
+      try {
+        const safePage = Math.max(1, page);
+        const safeLimit = Math.min(Math.max(1, limit), 100);
+        const skip = (safePage - 1) * safeLimit;
 
-    const [data, totalCount, financialSummary] = await Promise.all([
-      prisma.giftHistory.findMany({
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              mobile: true,
+        // 1) Fetch rows, count, giftPrice sum, and current pricing config in parallel
+        const [data, totalCount, priceAgg, pricing] = await Promise.all([
+          prisma.giftHistory.findMany({
+            include: {
+              user: {
+                select: { id: true, name: true, mobile: true },
+              },
+              astrologer: {
+                select: { id: true, name: true, displayName: true },
+              },
+              gift: {
+                select: { id: true, name: true, image: true, amount: true },
+              },
             },
+            orderBy: { createdAt: "desc" },
+            skip,
+            take: safeLimit,
+          }),
+
+          prisma.giftHistory.count(),
+
+          // Only sum the REAL column
+          prisma.giftHistory.aggregate({
+            _sum: { giftPrice: true },
+          }),
+
+          // Live commission config
+          prisma.astrologerPricing.findFirst({
+            select: { giftCommissionPercent: true },
+          }),
+        ]);
+
+        // 2) Resolve commission % (fallback to 0 if no config)
+        const configGiftCommissionPercent = pricing?.giftCommissionPercent ?? 0;
+
+        // 3) Helper: compute commissions for a single row.
+        //    - Prefer the percent stored on the row (historical snapshot)
+        //    - Otherwise fall back to current config
+        const computeRow = (item) => {
+          const percent =
+            item.astrologerCommissionPercent != null
+              ? item.astrologerCommissionPercent
+              : configGiftCommissionPercent;
+
+          const astrologerCommissionAmount = (item.giftPrice * percent) / 100;
+
+          const dhwaniCommissionAmount =
+            item.giftPrice - astrologerCommissionAmount;
+
+          return {
+            percent,
+            astrologerCommissionAmount,
+            dhwaniCommissionAmount,
+          };
+        };
+
+        // 4) Overall financial summary — computed dynamically
+        const totalGiftAmount = priceAgg._sum.giftPrice || 0;
+
+        // For summary, use the config percent (since we can't sum a non-column).
+        // If you want the sum of per-row snapshots instead, see note below.
+        const totalAstrologerCommission =
+          (totalGiftAmount * configGiftCommissionPercent) / 100;
+        const totalDhwaniCommission =
+          totalGiftAmount - totalAstrologerCommission;
+
+        // 5) Map rows
+        const mapped = data.map((item) => {
+          const {
+            percent,
+            astrologerCommissionAmount,
+            dhwaniCommissionAmount,
+          } = computeRow(item);
+
+          return {
+            id: item.id,
+
+            // Sender
+            userId: item.userId,
+            userName: item.user?.name || "N/A",
+            userMobile: item.user?.mobile || null,
+
+            // Receiver
+            astrologerId: item.astrologerId,
+            astrologerName:
+              item.astrologer?.displayName || item.astrologer?.name || "N/A",
+
+            // Gift
+            giftId: item.giftId,
+            giftName: item.giftName,
+            giftImage: item.gift?.image || null,
+
+            // Financial
+            giftPrice: item.giftPrice,
+            astrologerCommissionPercent: percent,
+            astrologerCommissionAmount,
+            dhwaniCommissionAmount,
+
+            createdAt: item.createdAt.toISOString(),
+          };
+        });
+
+        return {
+          totalCount,
+          currentPage: safePage,
+          totalPages: Math.ceil(totalCount / safeLimit),
+
+          financialSummary: {
+            totalGiftAmount,
+            totalAstrologerCommission,
+            totalDhwaniCommission,
           },
-          astrologer: {
-            select: {
-              id: true,
-              name: true,
-              displayName: true,
-            },
-          },
-          gift: {
-            select: {
-              id: true,
-              name: true,
-              image: true,
-              amount: true,
-            },
-          },
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        skip,
-        take: safeLimit,
-      }),
 
-      prisma.giftHistory.count(),
-
-      prisma.giftHistory.aggregate({
-        _sum: {
-          giftPrice: true,
-          astrologerCommissionAmount: true,
-          dhwaniCommissionAmount: true,
-        },
-      }),
-    ]);
-
-    return {
-      totalCount,
-      currentPage: safePage,
-      totalPages: Math.ceil(totalCount / safeLimit),
-
-      // Overall financial summary
-      financialSummary: {
-        totalGiftAmount: financialSummary._sum.giftPrice || 0,
-        totalAstrologerCommission:
-          financialSummary._sum.astrologerCommissionAmount || 0,
-        totalDhwaniCommission:
-          financialSummary._sum.dhwaniCommissionAmount || 0,
-      },
-
-      data: data.map((item) => ({
-        id: item.id,
-
-        // Sender details
-        userId: item.userId,
-        userName: item.user?.name || "N/A",
-        userMobile: item.user?.mobile || null,
-
-        // Receiver details
-        astrologerId: item.astrologerId,
-        astrologerName:
-          item.astrologer?.displayName ||
-          item.astrologer?.name ||
-          "N/A",
-
-        // Gift details
-        giftId: item.giftId,
-        giftName: item.giftName,
-        giftImage: item.gift?.image || null,
-
-        // Financial details
-        giftPrice: item.giftPrice,
-
-        astrologerCommissionPercent:
-          item.astrologerCommissionPercent,
-
-        astrologerCommissionAmount:
-          item.astrologerCommissionAmount,
-
-        dhwaniCommissionAmount:
-          item.dhwaniCommissionAmount,
-
-        createdAt: item.createdAt.toISOString(),
-      })),
-    };
-  } catch (error) {
-    console.error("getGiftHistory error:", error);
-
-    throw new Error(
-      error.message || "Failed to fetch gift history"
-    );
-  }
-},
-
+          data: mapped,
+        };
+      } catch (error) {
+        console.error("getGiftHistory error:", error);
+        throw new Error(error.message || "Failed to fetch gift history");
+      }
+    },
 
     getAstrologerNotices: async (_, __, { astrologer }) => {
       return await prisma.notice.findMany({
