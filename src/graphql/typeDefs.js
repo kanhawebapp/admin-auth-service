@@ -291,6 +291,7 @@ const typeDefs = gql`
     limit: Int
     minBalance: Float
     maxBalance: Float
+    source: String
   }
 
   type UserList {

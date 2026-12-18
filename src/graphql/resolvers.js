@@ -526,145 +526,172 @@ export const resolvers = {
         throw new Error("Failed to fetch waiting users");
       }
     },
-    getUsersListBySearch: async (_, { searchInput }) => {
-      try {
-        const {
-          query,
-          mobile,
-          filterType,
-          minBalance,
-          maxBalance,
-          startDate,
-          endDate,
-          page = 1,
-          limit = 10,
-        } = searchInput;
+ 
+getUsersListBySearch: async (_, { searchInput }, { prisma }) => {
+  try {
+    const {
+      query,
+      mobile,
+      filterType,
+      minBalance,
+      maxBalance,
+      startDate,
+      endDate,
+      source,
+      page = 1,
+      limit = 10,
+    } = searchInput;
 
-        const safePage = Math.max(page, 1);
-        const safeLimit = Math.min(Math.max(limit, 1), 100);
-        const skip = (safePage - 1) * safeLimit;
+    const safePage = Math.max(page, 1);
+    const safeLimit = Math.min(Math.max(limit, 1), 100);
+    const skip = (safePage - 1) * safeLimit;
 
-        const where = {};
-        if (minBalance !== undefined || maxBalance !== undefined) {
-          where.wallet = {
-            balanceCoins: {},
-          };
+    const where = {};
 
-          if (minBalance !== undefined && minBalance !== null) {
-            where.wallet.balanceCoins.gte = Number(minBalance);
-          }
+    // WALLET BALANCE FILTER
+    if (minBalance != null || maxBalance != null) {
+      where.wallet = {
+        balanceCoins: {},
+      };
 
-          if (maxBalance !== undefined && maxBalance !== null) {
-            where.wallet.balanceCoins.lte = Number(maxBalance);
-          }
-        }
-        // ---------------- TEXT SEARCH ----------------
-        if (query) {
-          where.OR = [
-            {
-              name: {
-                contains: query,
-                mode: "insensitive",
-              },
-            },
-            {
-              id: {
-                contains: query,
-                mode: "insensitive",
-              },
-            },
-            {
-              mobile: {
-                contains: query,
-              },
-            },
-          ];
-        }
-
-        // ---------------- MOBILE FILTER ----------------
-        if (mobile) {
-          where.mobile = {
-            contains: mobile,
-          };
-        }
-
-        // ---------------- DATE FILTER ----------------
-        if (filterType) {
-          const now = new Date();
-          let start, end;
-
-          switch (filterType) {
-            case "TODAY":
-              start = new Date(now.setHours(0, 0, 0, 0));
-              end = new Date();
-              break;
-
-            case "WEEK":
-              start = new Date();
-              start.setDate(start.getDate() - 7);
-              end = new Date();
-              break;
-
-            case "MONTH":
-              start = new Date();
-              start.setMonth(start.getMonth() - 1);
-              end = new Date();
-              break;
-
-            case "YEAR":
-              start = new Date();
-              start.setFullYear(start.getFullYear() - 1);
-              end = new Date();
-              break;
-
-            case "CUSTOM":
-              start = startDate ? new Date(startDate) : undefined;
-              end = endDate ? new Date(endDate) : undefined;
-              break;
-          }
-
-          where.createdAt = {};
-
-          if (start) where.createdAt.gte = start;
-          if (end) where.createdAt.lte = end;
-        }
-
-        // ---------------- FETCH USERS ----------------
-        const [users, totalCount] = await Promise.all([
-          prisma.user.findMany({
-            where,
-            skip,
-            take: safeLimit,
-            orderBy: {
-              createdAt: "desc",
-            },
-
-            include: {
-              wallet: true,
-            },
-          }),
-
-          prisma.user.count({ where }),
-        ]);
-
-        // ---------------- FINAL RESPONSE ----------------
-        const enrichedUsers = users.map((user) => ({
-          ...user,
-
-          userCoins: user.wallet?.balanceCoins || 0,
-          lockedCoins: user.wallet?.lockedCoins || 0,
-        }));
-
-        return {
-          data: enrichedUsers,
-          totalCount,
-          currentPage: safePage,
-          totalPages: Math.ceil(totalCount / safeLimit),
-        };
-      } catch (error) {
-        throw new Error("Failed to fetch users");
+      if (minBalance != null) {
+        where.wallet.balanceCoins.gte = Number(minBalance);
       }
-    },
+
+      if (maxBalance != null) {
+        where.wallet.balanceCoins.lte = Number(maxBalance);
+      }
+    }
+
+    // NAME / ID / MOBILE SEARCH
+    if (query) {
+      where.OR = [
+        {
+          name: {
+            contains: query,
+            mode: "insensitive",
+          },
+        },
+        {
+          id: {
+            contains: query,
+            mode: "insensitive",
+          },
+        },
+        {
+          mobile: {
+            contains: query,
+          },
+        },
+      ];
+    }
+
+    // MOBILE FILTER
+    if (mobile) {
+      where.mobile = {
+        contains: mobile,
+      };
+    }
+
+    // SOURCE FILTER
+    if (source) {
+      where.source = source;
+    }
+
+    // DATE FILTER
+    if (filterType) {
+      const now = new Date();
+      let start;
+      let end;
+
+      switch (filterType) {
+        case "TODAY":
+          start = new Date();
+          start.setHours(0, 0, 0, 0);
+          end = new Date();
+          break;
+
+        case "WEEK":
+          start = new Date();
+          start.setDate(start.getDate() - 7);
+          end = new Date();
+          break;
+
+        case "MONTH":
+          start = new Date();
+          start.setMonth(start.getMonth() - 1);
+          end = new Date();
+          break;
+
+        case "YEAR":
+          start = new Date();
+          start.setFullYear(start.getFullYear() - 1);
+          end = new Date();
+          break;
+
+        case "CUSTOM":
+          if (startDate) {
+            start = new Date(startDate);
+          }
+
+          if (endDate) {
+            // Include the complete selected end date
+            end = new Date(endDate);
+            end.setDate(end.getDate() + 1);
+          }
+          break;
+      }
+
+      if (start || end) {
+        where.createdAt = {};
+
+        if (start) {
+          where.createdAt.gte = start;
+        }
+
+        if (end) {
+          where.createdAt.lt = end;
+        }
+      }
+    }
+
+    // FETCH USERS + FILTERED COUNT
+    const [users, totalCount] = await Promise.all([
+      prisma.user.findMany({
+        where,
+        skip,
+        take: safeLimit,
+        orderBy: {
+          createdAt: "desc",
+        },
+        include: {
+          wallet: true,
+        },
+      }),
+
+      prisma.user.count({
+        where,
+      }),
+    ]);
+
+    const enrichedUsers = users.map((user) => ({
+      ...user,
+      userCoins: user.wallet?.balanceCoins || 0,
+      lockedCoins: user.wallet?.lockedCoins || 0,
+    }));
+
+    return {
+      data: enrichedUsers,
+      totalCount,
+      currentPage: safePage,
+      totalPages: Math.ceil(totalCount / safeLimit),
+    };
+  } catch (error) {
+    console.error("getUsersListBySearch error:", error);
+    throw new Error("Failed to fetch users");
+  }
+},
+
 
     getAstrologerListBySearch: async (_, { searchInput }, context) => {
       const { prisma } = context;
@@ -7092,171 +7119,154 @@ export const resolvers = {
         throw new Error("Failed to fetch live interaction history");
       }
     },
-  
-getHealingEnquiries: async (
-  _,
-  {
-    search = "",
-    startDate,
-    endDate,
-    page = 1,
-    limit = 10,
-  },
-  { prisma, user }
-) => {
-  try {
-    // --------------------------------
-    // DATABASE CHECK
-    // --------------------------------
-    if (!prisma) {
-      throw new Error("Prisma client not found");
-    }
 
-    const currentPage = Math.max(1, Number(page) || 1);
-    const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
-
-    const skip = (currentPage - 1) * pageSize;
-
-    const now = new Date();
-
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
-
-    const startOfTomorrow = new Date(startOfToday);
-    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
-
-    const startOfMonth = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1
-    );
-
-    const where = {
-      tag: "ENQUIRY",
-    };
-
-const searchValue = (search ?? "").trim();
-
-    if (searchValue) {
-      where.OR = [
-        {
-          name: {
-            contains: searchValue,
-            mode: "insensitive",
-          },
-        },
-        {
-          phone: {
-            contains: searchValue,
-          },
-        },
-        {
-          concern: {
-            contains: searchValue,
-            mode: "insensitive",
-          },
-        },
-      ];
-    }
-
-    if (startDate || endDate) {
-      where.createdAt = {};
-
-      if (startDate) {
-        const start = new Date(`${startDate}T00:00:00`);
-
-        if (Number.isNaN(start.getTime())) {
-          throw new Error("Invalid start date");
+    getHealingEnquiries: async (
+      _,
+      { search = "", startDate, endDate, page = 1, limit = 10 },
+      { prisma, user },
+    ) => {
+      try {
+        // --------------------------------
+        // DATABASE CHECK
+        // --------------------------------
+        if (!prisma) {
+          throw new Error("Prisma client not found");
         }
 
-        where.createdAt.gte = start;
-      }
+        const currentPage = Math.max(1, Number(page) || 1);
+        const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
 
-      if (endDate) {
-        const end = new Date(`${endDate}T00:00:00`);
+        const skip = (currentPage - 1) * pageSize;
 
-        if (Number.isNaN(end.getTime())) {
-          throw new Error("Invalid end date");
+        const now = new Date();
+
+        const startOfToday = new Date(now);
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const startOfTomorrow = new Date(startOfToday);
+        startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        const where = {
+          tag: "ENQUIRY",
+        };
+
+        const searchValue = (search ?? "").trim();
+
+        if (searchValue) {
+          where.OR = [
+            {
+              name: {
+                contains: searchValue,
+                mode: "insensitive",
+              },
+            },
+            {
+              phone: {
+                contains: searchValue,
+              },
+            },
+            {
+              concern: {
+                contains: searchValue,
+                mode: "insensitive",
+              },
+            },
+          ];
         }
 
-        end.setDate(end.getDate() + 1);
+        if (startDate || endDate) {
+          where.createdAt = {};
 
-        where.createdAt.lt = end;
+          if (startDate) {
+            const start = new Date(`${startDate}T00:00:00`);
+
+            if (Number.isNaN(start.getTime())) {
+              throw new Error("Invalid start date");
+            }
+
+            where.createdAt.gte = start;
+          }
+
+          if (endDate) {
+            const end = new Date(`${endDate}T00:00:00`);
+
+            if (Number.isNaN(end.getTime())) {
+              throw new Error("Invalid end date");
+            }
+
+            end.setDate(end.getDate() + 1);
+
+            where.createdAt.lt = end;
+          }
+        }
+
+        const [enquiries, totalRecords, total, today, thisMonth] =
+          await Promise.all([
+            prisma.healingEnquiry.findMany({
+              where,
+              orderBy: {
+                createdAt: "desc",
+              },
+              skip,
+              take: pageSize,
+            }),
+
+            prisma.healingEnquiry.count({
+              where,
+            }),
+
+            prisma.healingEnquiry.count({
+              where: {
+                tag: "ENQUIRY",
+              },
+            }),
+
+            prisma.healingEnquiry.count({
+              where: {
+                tag: "ENQUIRY",
+                createdAt: {
+                  gte: startOfToday,
+                  lt: startOfTomorrow,
+                },
+              },
+            }),
+
+            prisma.healingEnquiry.count({
+              where: {
+                tag: "ENQUIRY",
+                createdAt: {
+                  gte: startOfMonth,
+                  lt: now,
+                },
+              },
+            }),
+          ]);
+
+        return {
+          enquiries,
+          stats: {
+            total,
+            today,
+            thisMonth,
+          },
+          totalRecords,
+          currentPage,
+          totalPages: Math.ceil(totalRecords / pageSize),
+        };
+      } catch (error) {
+        console.error("getHealingEnquiries Error:", error);
+        throw new Error(error.message || "Unable to fetch healing enquiries");
       }
-    }
-
-    const [
-      enquiries,
-      totalRecords,
-      total,
-      today,
-      thisMonth,
-    ] = await Promise.all([
-   
-      prisma.healingEnquiry.findMany({
-        where,
-        orderBy: {
-          createdAt: "desc",
-        },
-        skip,
-        take: pageSize,
-      }),
-
-      prisma.healingEnquiry.count({
-        where,
-      }),
-
-      prisma.healingEnquiry.count({
-        where: {
-          tag: "ENQUIRY",
-        },
-      }),
-
-      prisma.healingEnquiry.count({
-        where: {
-          tag: "ENQUIRY",
-          createdAt: {
-            gte: startOfToday,
-            lt: startOfTomorrow,
-          },
-        },
-      }),
-
-      prisma.healingEnquiry.count({
-        where: {
-          tag: "ENQUIRY",
-          createdAt: {
-            gte: startOfMonth,
-            lt: now,
-          },
-        },
-      }),
-    ]);
-
-    return {
-      enquiries,
-      stats: {
-        total,
-        today,
-        thisMonth,
-      },
-      totalRecords,
-      currentPage,
-      totalPages: Math.ceil(totalRecords / pageSize),
-    };
-
-  } catch (error) {
-    console.error("getHealingEnquiries Error:", error);
-    throw new Error(error.message || "Unable to fetch healing enquiries");
-  }
-},
-getLanguages: async () => {
-  return prisma.language.findMany({
-    orderBy: {
-      sortOrder: "asc",
     },
-  });
-},
+    getLanguages: async () => {
+      return prisma.language.findMany({
+        orderBy: {
+          sortOrder: "asc",
+        },
+      });
+    },
   },
 
   // **********************************************START MUTATION**********************************
@@ -9196,27 +9206,27 @@ getLanguages: async () => {
       });
     },
 
-updateAstrologerGlobalAvailability: async (_, data, context) => {
-  const { prisma } = context;
-  const { astrologerId, ...updateData } = data;
+    updateAstrologerGlobalAvailability: async (_, data, context) => {
+      const { prisma } = context;
+      const { astrologerId, ...updateData } = data;
 
-  // Global Chat ON/OFF
-  if (updateData.isGlobalChat !== undefined) {
-    updateData.isEligibleChat = !updateData.isGlobalChat;
-  }
+      // Global Chat ON/OFF
+      if (updateData.isGlobalChat !== undefined) {
+        updateData.isEligibleChat = !updateData.isGlobalChat;
+      }
 
-  // Global Call ON/OFF
-  if (updateData.isGlobalCall !== undefined) {
-    updateData.isEligibleCall = !updateData.isGlobalCall;
-  }
+      // Global Call ON/OFF
+      if (updateData.isGlobalCall !== undefined) {
+        updateData.isEligibleCall = !updateData.isGlobalCall;
+      }
 
-  return prisma.astrologer.update({
-    where: {
-      id: astrologerId,
+      return prisma.astrologer.update({
+        where: {
+          id: astrologerId,
+        },
+        data: updateData,
+      });
     },
-    data: updateData,
-  });
-},
 
     // ================= DELETE ASTROLOGER =================
 
@@ -11357,20 +11367,47 @@ updateAstrologerGlobalAvailability: async (_, data, context) => {
     },
 
     toggleReviewFlag: async (_, { reviewId, isFlagged }, { prisma }) => {
-      await prisma.review.update({
-        where: {
-          id: reviewId,
-        },
-        data: {
-          isFlagged,
-        },
-      });
+      try {
+        const review = await prisma.review.update({
+          where: {
+            id: reviewId,
+          },
+          data: {
+            isFlagged,
+          },
+        });
 
-      return {
-        success: true,
-        message: "Review flag updated successfully",
-      };
+        const astrologerId = review.astrologerId;
+
+        const avgRating = await prisma.review.aggregate({
+          where: {
+            astrologerId,
+            isFlagged: true,
+          },
+          _avg: {
+            rating: true,
+          },
+        });
+
+        await prisma.astrologer.update({
+          where: {
+            id: astrologerId,
+          },
+          data: {
+            rating: Number((avgRating._avg.rating || 0).toFixed(2)),
+          },
+        });
+
+        return {
+          success: true,
+          message: "Review flag updated successfully",
+        };
+      } catch (error) {
+        console.error("toggleReviewFlag error:", error);
+        throw new Error(error.message || "Failed to update review flag");
+      }
     },
+
     deleteAppVersion: async (_, { id }, { prisma }) => {
       await prisma.appVersion.delete({
         where: { id },
@@ -11379,85 +11416,84 @@ updateAstrologerGlobalAvailability: async (_, data, context) => {
       return true;
     },
 
- updateReviewComment: async (
-  _,
-  { reviewId, comment, rating },
-  { prisma },
-) => {
-  try {
-    // Validate rating if provided
-    if (rating !== undefined && (rating < 1 || rating > 5)) {
-      throw new Error("Rating must be between 1 and 5");
-    }
+    updateReviewComment: async (
+      _,
+      { reviewId, comment, rating },
+      { prisma },
+    ) => {
+      try {
+        // Validate rating if provided
+        if (rating !== undefined && (rating < 1 || rating > 5)) {
+          throw new Error("Rating must be between 1 and 5");
+        }
 
-    // Update review
-    const review = await prisma.review.update({
-      where: {
-        id: reviewId,
-      },
-      data: {
-        ...(comment !== undefined && { comment }),
-        ...(rating !== undefined && { rating }),
-      },
-      include: {
-        user: true,
-        astrologer: true,
-        session: true,
-      },
-    });
+        // Update review
+        const review = await prisma.review.update({
+          where: {
+            id: reviewId,
+          },
+          data: {
+            ...(comment !== undefined && { comment }),
+            ...(rating !== undefined && { rating }),
+          },
+          include: {
+            user: true,
+            astrologer: true,
+            session: true,
+          },
+        });
 
-    const astrologerId = review.astrologerId;
+        const astrologerId = review.astrologerId;
 
-    // Calculate average rating (exclude flagged reviews)
-    const avgRating = await prisma.review.aggregate({
-      where: {
-        astrologerId,
-        isFlagged: true,
-      },
-      _avg: {
-        rating: true,
-      },
-    });
+        // Calculate average rating (exclude flagged reviews)
+        const avgRating = await prisma.review.aggregate({
+          where: {
+            astrologerId,
+            isFlagged: true,
+          },
+          _avg: {
+            rating: true,
+          },
+        });
 
-    // Update astrologer rating
-    await prisma.astrologer.update({
-      where: {
-        id: astrologerId,
-      },
-      data: {
-        rating: Number((avgRating._avg.rating || 0).toFixed(2)),
-      },
-    });
+        // Update astrologer rating
+        await prisma.astrologer.update({
+          where: {
+            id: astrologerId,
+          },
+          data: {
+            rating: Number((avgRating._avg.rating || 0).toFixed(2)),
+          },
+        });
 
-    return {
-      reviewId: review.id,
+        return {
+          reviewId: review.id,
 
-      sessionId: review.session?.id || null,
+          sessionId: review.session?.id || null,
 
-      userId: review.user?.id || null,
-      userName: review.userName || review.user?.name || "",
-      mobile: review.user?.mobile || "",
+          userId: review.user?.id || null,
+          userName: review.userName || review.user?.name || "",
+          mobile: review.user?.mobile || "",
 
-      astrologerId: review.astrologer?.id || null,
-      astrologerName: review.astrologer?.name || "",
-      displayName: review.astrologer?.displayName || "",
+          astrologerId: review.astrologer?.id || null,
+          astrologerName: review.astrologer?.name || "",
+          displayName: review.astrologer?.displayName || "",
 
-      sessionType: review.session?.type || "",
-      sessionStatus: review.session?.status || "",
+          sessionType: review.session?.type || "",
+          sessionStatus: review.session?.status || "",
 
-      isFlagged: review.isFlagged,
-      rating: review.rating,
+          isFlagged: review.isFlagged,
+          rating: review.rating,
 
-      comment: review.comment,
+          comment: review.comment,
 
-      createdAt: review.createdAt,
-    };
-
-  } catch (error) {
-    console.error("updateReviewComment error:", error);
-    throw new Error(error.message || "Failed to update review");
-  }
-},
+          createdAt: review.createdAt,
+        };
+      } catch (error) {
+        console.error("updateReviewComment error:", error);
+        throw new Error(error.message || "Failed to update review");
+      }
+    },
     updateGiftStatus: async (_, { id, status }, { prisma }) => {
       if (!["active", "inactive"].includes(status)) {
         throw new Error("Invalid status");
@@ -12072,90 +12108,89 @@ updateAstrologerGlobalAvailability: async (_, data, context) => {
         throw new Error(error.message || "Failed to delete live stream");
       }
     },
-createLanguage: async (_, { input }) => {
-  const name = input.name.trim();
+    createLanguage: async (_, { input }) => {
+      const name = input.name.trim();
 
-  if (!name) {
-    throw new Error("Language name is required");
-  }
+      if (!name) {
+        throw new Error("Language name is required");
+      }
 
-  const slug = slugify(name);
+      const slug = slugify(name);
 
-  return prisma.language.create({
-    data: {
-      name,
-      slug,
-      sortOrder: input.sortOrder ?? 0,
+      return prisma.language.create({
+        data: {
+          name,
+          slug,
+          sortOrder: input.sortOrder ?? 0,
+        },
+      });
     },
-  });
-},
 
-updateLanguage: async (_, { input }) => {
-  const name = input.name.trim();
+    updateLanguage: async (_, { input }) => {
+      const name = input.name.trim();
 
-  if (!name) {
-    throw new Error("Language name is required");
-  }
+      if (!name) {
+        throw new Error("Language name is required");
+      }
 
-  return prisma.language.update({
-    where: {
-      id: input.id,
+      return prisma.language.update({
+        where: {
+          id: input.id,
+        },
+        data: {
+          name,
+          slug: slugify(name),
+          sortOrder: input.sortOrder ?? 0,
+        },
+      });
     },
-    data: {
-      name,
-      slug: slugify(name),
-      sortOrder: input.sortOrder ?? 0,
+
+    deleteLanguage: async (_, { id }) => {
+      await prisma.language.delete({
+        where: {
+          id,
+        },
+      });
+
+      return true;
     },
-  });
-},
 
-deleteLanguage: async (_, { id }) => {
-  await prisma.language.delete({
-    where: {
-      id,
+    updateLanguageStatus: async (_, { id, status }) => {
+      return prisma.language.update({
+        where: {
+          id,
+        },
+        data: {
+          isActive: status,
+        },
+      });
     },
-  });
 
-  return true;
-},
+    updateAstrologerRank: async (_, { id, rank }) => {
+      try {
+        if (!id) {
+          throw new Error("Astrologer ID is required");
+        }
 
-updateLanguageStatus: async (_, { id, status }) => {
-  return prisma.language.update({
-    where: {
-      id,
+        if (!Number.isInteger(rank) || rank < 0) {
+          throw new Error("Rank must be a valid non-negative integer");
+        }
+
+        const astrologer = await prisma.astrologer.update({
+          where: {
+            id,
+          },
+          data: {
+            rank,
+          },
+        });
+
+        return astrologer;
+      } catch (error) {
+        console.error("Update Astrologer Rank Error:", error);
+        throw new Error(error.message || "Failed to update astrologer rank");
+      }
     },
-    data: {
-      isActive: status,
-    },
-  });
-},
-
-updateAstrologerRank: async (_, { id, rank }) => {
-  try {
-    if (!id) {
-      throw new Error("Astrologer ID is required");
-    }
-
-    if (!Number.isInteger(rank) || rank < 0) {
-      throw new Error("Rank must be a valid non-negative integer");
-    }
-
-    const astrologer = await prisma.astrologer.update({
-      where: {
-        id,
-      },
-      data: {
-        rank,
-      },
-    });
-
-    return astrologer;
-  } catch (error) {
-    console.error("Update Astrologer Rank Error:", error);
-    throw new Error(error.message || "Failed to update astrologer rank");
-  }
-},
-   
   },
 
   Blog: {
