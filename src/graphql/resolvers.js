@@ -4644,133 +4644,584 @@ export const resolvers = {
         throw new Error(error.message);
       }
     },
+getGiftHistory: async (
+  _,
+  {
+    page = 1,
+    limit = 20,
+    search,
+    userId,
+    astrologerId,
+    giftId,
+    startDate,
+    endDate,
+  },
+  { prisma }
+) => {
+  try {
+    // =====================================================
+    // STEP 1: PAGINATION
+    // =====================================================
 
-    getGiftHistory: async (_, { page = 1, limit = 20 }, { prisma }) => {
-      try {
-        const safePage = Math.max(1, page);
-        const safeLimit = Math.min(Math.max(1, limit), 100);
-        const skip = (safePage - 1) * safeLimit;
+    const safePage = Math.max(
+      1,
+      Math.trunc(Number(page) || 1)
+    );
 
-        // 1) Fetch rows, count, giftPrice sum, and current pricing config in parallel
-        const [data, totalCount, priceAgg, pricing] = await Promise.all([
-          prisma.giftHistory.findMany({
-            include: {
-              user: {
-                select: { id: true, name: true, mobile: true },
-              },
-              astrologer: {
-                select: { id: true, name: true, displayName: true },
-              },
-              gift: {
-                select: { id: true, name: true, image: true, amount: true },
+    const safeLimit = Math.min(
+      100,
+      Math.max(
+        1,
+        Math.trunc(Number(limit) || 20)
+      )
+    );
+
+    const skip = (safePage - 1) * safeLimit;
+
+    // =====================================================
+    // STEP 2: HELPER FUNCTIONS
+    // =====================================================
+
+    const roundAmount = (amount) => {
+      return (
+        Math.round(
+          (Number(amount) + Number.EPSILON) * 100
+        ) / 100
+      );
+    };
+
+    // Calculate astrologer and Dhwani commissions
+    const calculateCommission = (giftPrice, percent) => {
+      const amount = Number(giftPrice);
+
+      // Validate commission configuration
+      if (
+        percent == null ||
+        !Number.isFinite(Number(percent)) ||
+        Number(percent) < 0 ||
+        Number(percent) > 100
+      ) {
+        return {
+          astrologerCommissionPercent: null,
+          dhwaniCommissionPercent: null,
+          astrologerCommissionAmount: null,
+          dhwaniCommissionAmount: null,
+          commissionConfigured: false,
+        };
+      }
+
+      const commissionPercent = Number(percent);
+
+      // Astrologer commission amount
+      const astrologerCommissionAmount = roundAmount(
+        (amount * commissionPercent) / 100
+      );
+
+      // Dhwani commission amount
+      const dhwaniCommissionAmount = roundAmount(
+        amount - astrologerCommissionAmount
+      );
+
+      return {
+        astrologerCommissionPercent: commissionPercent,
+
+        dhwaniCommissionPercent: roundAmount(
+          100 - commissionPercent
+        ),
+
+        astrologerCommissionAmount,
+
+        dhwaniCommissionAmount,
+
+        commissionConfigured: true,
+      };
+    };
+
+    // =====================================================
+    // STEP 3: FILTER CONDITIONS
+    // =====================================================
+
+    const where = {};
+
+    if (userId) {
+      where.userId = userId;
+    }
+
+    if (astrologerId) {
+      where.astrologerId = astrologerId;
+    }
+
+    if (giftId) {
+      where.giftId = giftId;
+    }
+
+    // =====================================================
+    // STEP 4: DATE RANGE FILTER (IST)
+    // =====================================================
+
+    if (startDate || endDate) {
+      where.createdAt = {};
+
+      if (startDate) {
+        const fromDate = /^\d{4}-\d{2}-\d{2}$/.test(
+          startDate
+        )
+          ? new Date(`${startDate}T00:00:00.000+05:30`)
+          : new Date(startDate);
+
+        if (Number.isNaN(fromDate.getTime())) {
+          throw new Error("Invalid start date");
+        }
+
+        where.createdAt.gte = fromDate;
+      }
+
+      if (endDate) {
+        const toDate = /^\d{4}-\d{2}-\d{2}$/.test(
+          endDate
+        )
+          ? new Date(`${endDate}T23:59:59.999+05:30`)
+          : new Date(endDate);
+
+        if (Number.isNaN(toDate.getTime())) {
+          throw new Error("Invalid end date");
+        }
+
+        where.createdAt.lte = toDate;
+      }
+
+      if (
+        where.createdAt.gte &&
+        where.createdAt.lte &&
+        where.createdAt.gte > where.createdAt.lte
+      ) {
+        throw new Error(
+          "Start date cannot be greater than end date"
+        );
+      }
+    }
+
+    // =====================================================
+    // STEP 5: SEARCH FILTER
+    // =====================================================
+
+    const searchText = String(search || "").trim();
+
+    if (searchText) {
+      where.OR = [
+        // Search by gift name
+        {
+          giftName: {
+            contains: searchText,
+            mode: "insensitive",
+          },
+        },
+
+        // Search by user name
+        {
+          user: {
+            is: {
+              name: {
+                contains: searchText,
+                mode: "insensitive",
               },
             },
-            orderBy: { createdAt: "desc" },
-            skip,
-            take: safeLimit,
-          }),
+          },
+        },
 
-          prisma.giftHistory.count(),
+        // Search by user mobile
+        {
+          user: {
+            is: {
+              mobile: {
+                contains: searchText,
+              },
+            },
+          },
+        },
 
-          // Only sum the REAL column
-          prisma.giftHistory.aggregate({
-            _sum: { giftPrice: true },
-          }),
+        // Search by astrologer name
+        {
+          astrologer: {
+            is: {
+              name: {
+                contains: searchText,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
 
-          // Live commission config
-          prisma.astrologerPricing.findFirst({
-            select: { giftCommissionPercent: true },
-          }),
-        ]);
+        // Search by astrologer display name
+        {
+          astrologer: {
+            is: {
+              displayName: {
+                contains: searchText,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
 
-        // 2) Resolve commission % (fallback to 0 if no config)
-        const configGiftCommissionPercent = pricing?.giftCommissionPercent ?? 0;
+        // Search by astrologer mobile
+        {
+          astrologer: {
+            is: {
+              contactNo: {
+                contains: searchText,
+              },
+            },
+          },
+        },
+      ];
+    }
 
-        // 3) Helper: compute commissions for a single row.
-        //    - Prefer the percent stored on the row (historical snapshot)
-        //    - Otherwise fall back to current config
-        const computeRow = (item) => {
-          const percent =
-            item.astrologerCommissionPercent != null
-              ? item.astrologerCommissionPercent
-              : configGiftCommissionPercent;
+    // =====================================================
+    // STEP 6: FETCH GIFT HISTORY AND FINANCIAL DATA
+    // =====================================================
 
-          const astrologerCommissionAmount = (item.giftPrice * percent) / 100;
+    const [data, totalCount, groupedGiftHistory] =
+      await Promise.all([
+        // -------------------------------------------------
+        // Fetch paginated gift history
+        // -------------------------------------------------
 
-          const dhwaniCommissionAmount =
-            item.giftPrice - astrologerCommissionAmount;
+        prisma.giftHistory.findMany({
+          where,
 
-          return {
-            percent,
-            astrologerCommissionAmount,
-            dhwaniCommissionAmount,
-          };
-        };
+          select: {
+            id: true,
+            userId: true,
+            astrologerId: true,
+            giftId: true,
+            giftName: true,
+            giftPrice: true,
+            createdAt: true,
 
-        // 4) Overall financial summary — computed dynamically
-        const totalGiftAmount = priceAgg._sum.giftPrice || 0;
+            user: {
+              select: {
+                id: true,
+                name: true,
+                mobile: true,
+                countryCode: true,
+              },
+            },
 
-        // For summary, use the config percent (since we can't sum a non-column).
-        // If you want the sum of per-row snapshots instead, see note below.
-        const totalAstrologerCommission =
-          (totalGiftAmount * configGiftCommissionPercent) / 100;
-        const totalDhwaniCommission =
-          totalGiftAmount - totalAstrologerCommission;
+            astrologer: {
+              select: {
+                id: true,
+                name: true,
+                displayName: true,
+                contactNo: true,
+              },
+            },
 
-        // 5) Map rows
-        const mapped = data.map((item) => {
-          const {
-            percent,
-            astrologerCommissionAmount,
-            dhwaniCommissionAmount,
-          } = computeRow(item);
-
-          return {
-            id: item.id,
-
-            // Sender
-            userId: item.userId,
-            userName: item.user?.name || "N/A",
-            userMobile: item.user?.mobile || null,
-
-            // Receiver
-            astrologerId: item.astrologerId,
-            astrologerName:
-              item.astrologer?.displayName || item.astrologer?.name || "N/A",
-
-            // Gift
-            giftId: item.giftId,
-            giftName: item.giftName,
-            giftImage: item.gift?.image || null,
-
-            // Financial
-            giftPrice: item.giftPrice,
-            astrologerCommissionPercent: percent,
-            astrologerCommissionAmount,
-            dhwaniCommissionAmount,
-
-            createdAt: item.createdAt.toISOString(),
-          };
-        });
-
-        return {
-          totalCount,
-          currentPage: safePage,
-          totalPages: Math.ceil(totalCount / safeLimit),
-
-          financialSummary: {
-            totalGiftAmount,
-            totalAstrologerCommission,
-            totalDhwaniCommission,
+            gift: {
+              select: {
+                id: true,
+                name: true,
+                image: true,
+              },
+            },
           },
 
-          data: mapped,
-        };
-      } catch (error) {
-        console.error("getGiftHistory error:", error);
-        throw new Error(error.message || "Failed to fetch gift history");
+          orderBy: [
+            {
+              createdAt: "desc",
+            },
+            {
+              id: "desc",
+            },
+          ],
+
+          skip,
+          take: safeLimit,
+        }),
+
+        // -------------------------------------------------
+        // Total filtered records
+        // -------------------------------------------------
+
+        prisma.giftHistory.count({
+          where,
+        }),
+
+        // -------------------------------------------------
+        // Group by astrologer and gift price
+        //
+        // Grouping by gift price allows the summary to use
+        // the same per-gift rounding as the report rows.
+        // -------------------------------------------------
+
+        prisma.giftHistory.groupBy({
+          by: ["astrologerId", "giftPrice"],
+
+          where,
+
+          _sum: {
+            giftPrice: true,
+          },
+
+          _count: {
+            _all: true,
+          },
+        }),
+      ]);
+
+    // =====================================================
+    // STEP 7: GET UNIQUE ASTROLOGER IDS
+    // =====================================================
+
+    const astrologerIds = [
+      ...new Set([
+        ...groupedGiftHistory.map(
+          (item) => item.astrologerId
+        ),
+
+        ...data.map(
+          (item) => item.astrologerId
+        ),
+      ]),
+    ];
+
+    // =====================================================
+    // STEP 8: FETCH ASTROLOGER GIFT COMMISSION
+    // =====================================================
+
+    const pricingData = astrologerIds.length
+      ? await prisma.astrologerPricing.findMany({
+          where: {
+            astrologerId: {
+              in: astrologerIds,
+            },
+
+            // Correct PricingType enum
+            type: "GIFT_COMMISSION",
+
+            isActive: true,
+          },
+
+          select: {
+            astrologerId: true,
+            commissionPercent: true,
+          },
+        })
+      : [];
+
+    // =====================================================
+    // STEP 9: CREATE COMMISSION MAP
+    // =====================================================
+
+    const commissionMap = new Map(
+      pricingData.map((item) => [
+        item.astrologerId,
+        item.commissionPercent,
+      ])
+    );
+
+    // =====================================================
+    // STEP 10: MAP GIFT HISTORY RESPONSE
+    // =====================================================
+
+    const mappedData = data.map((item) => {
+      const commissionPercent = commissionMap.get(
+        item.astrologerId
+      );
+
+      const commission = calculateCommission(
+        item.giftPrice,
+        commissionPercent
+      );
+
+      return {
+        id: item.id,
+
+        // -------------------------------------------------
+        // User details
+        // -------------------------------------------------
+
+        userId: item.userId,
+
+        userName:
+          item.user?.name || "N/A",
+
+        userMobile:
+          item.user?.mobile || null,
+
+        userCountryCode:
+          item.user?.countryCode || null,
+
+        // -------------------------------------------------
+        // Astrologer details
+        // -------------------------------------------------
+
+        astrologerId: item.astrologerId,
+
+        astrologerName:
+          item.astrologer?.name || "N/A",
+
+        astrologerDisplayName:
+          item.astrologer?.displayName ||
+          item.astrologer?.name ||
+          "N/A",
+
+        astrologerMobile:
+          item.astrologer?.contactNo || null,
+
+        // -------------------------------------------------
+        // Gift details
+        // -------------------------------------------------
+
+        giftId: item.giftId,
+
+        giftName: item.giftName,
+
+        giftImage:
+          item.gift?.image || null,
+
+        giftPrice: item.giftPrice,
+
+        // -------------------------------------------------
+        // Commission details
+        // -------------------------------------------------
+
+        astrologerCommissionPercent:
+          commission.astrologerCommissionPercent,
+
+        dhwaniCommissionPercent:
+          commission.dhwaniCommissionPercent,
+
+        astrologerCommissionAmount:
+          commission.astrologerCommissionAmount,
+
+        dhwaniCommissionAmount:
+          commission.dhwaniCommissionAmount,
+
+        commissionConfigured:
+          commission.commissionConfigured,
+
+        // -------------------------------------------------
+        // Transaction date
+        // -------------------------------------------------
+
+        createdAt: item.createdAt.toISOString(),
+      };
+    });
+
+    // =====================================================
+    // STEP 11: OVERALL FINANCIAL SUMMARY
+    // =====================================================
+
+    let totalGiftAmount = 0;
+
+    let totalAstrologerCommission = 0;
+
+    let totalDhwaniCommission = 0;
+
+    let configuredGiftCount = 0;
+
+    let unconfiguredGiftCount = 0;
+
+    let unconfiguredGiftAmount = 0;
+
+    for (const item of groupedGiftHistory) {
+      const giftAmount = Number(
+        item._sum.giftPrice || 0
+      );
+
+      const giftCount = item._count._all;
+
+      totalGiftAmount += giftAmount;
+
+      const commissionPercent = commissionMap.get(
+        item.astrologerId
+      );
+
+      // Calculate commission for one gift
+      const commission = calculateCommission(
+        item.giftPrice,
+        commissionPercent
+      );
+
+      // -------------------------------------------------
+      // Missing or invalid commission configuration
+      // -------------------------------------------------
+
+      if (!commission.commissionConfigured) {
+        unconfiguredGiftAmount += giftAmount;
+
+        unconfiguredGiftCount += giftCount;
+
+        continue;
       }
-    },
+
+      // -------------------------------------------------
+      // Valid commission configuration
+      // -------------------------------------------------
+
+      configuredGiftCount += giftCount;
+
+      totalAstrologerCommission +=
+        commission.astrologerCommissionAmount *
+        giftCount;
+
+      totalDhwaniCommission +=
+        commission.dhwaniCommissionAmount *
+        giftCount;
+    }
+
+    // =====================================================
+    // STEP 12: RETURN FINAL RESPONSE
+    // =====================================================
+
+    return {
+      totalCount,
+
+      currentPage: safePage,
+
+      totalPages: Math.ceil(
+        totalCount / safeLimit
+      ),
+
+      financialSummary: {
+        totalGiftAmount: roundAmount(
+          totalGiftAmount
+        ),
+
+        totalAstrologerCommission: roundAmount(
+          totalAstrologerCommission
+        ),
+
+        totalDhwaniCommission: roundAmount(
+          totalDhwaniCommission
+        ),
+
+        configuredGiftCount,
+
+        unconfiguredGiftCount,
+
+        unconfiguredGiftAmount: roundAmount(
+          unconfiguredGiftAmount
+        ),
+
+        isCommissionSummaryComplete:
+          unconfiguredGiftCount === 0,
+      },
+
+      data: mappedData,
+    };
+  } catch (error) {
+    console.error(
+      "getGiftHistory ERROR:",
+      error
+    );
+
+    throw new Error(
+      error.message || "Failed to fetch gift history"
+    );
+  }
+},
 
     getAstrologerNotices: async (_, __, { astrologer }) => {
       return await prisma.notice.findMany({

@@ -2708,44 +2708,78 @@ type AstrologerGift {
   }
   #--------END LIVE STREAMING---------
 
-  type GiftHistoryData {
+ # =====================================================
+# GIFT HISTORY REPORT ITEM
+# =====================================================
+
+type GiftHistoryReportItem {
   id: ID!
 
-  # Sender details
+  # User details
   userId: ID!
-  userName: String!
+  userName: String
   userMobile: String
+  userCountryCode: String
 
-  # Receiver details
+  # Astrologer details
   astrologerId: ID!
-  astrologerName: String!
+  astrologerName: String
+  astrologerDisplayName: String
+  astrologerMobile: String
 
   # Gift details
   giftId: ID!
   giftName: String!
   giftImage: String
-
-  # Financial details
   giftPrice: Float!
-  astrologerCommissionPercent: Float!
-  astrologerCommissionAmount: Float!
-  dhwaniCommissionAmount: Float!
 
+  # Commission details
+  astrologerCommissionPercent: Float
+  dhwaniCommissionPercent: Float
+
+  astrologerCommissionAmount: Float
+  dhwaniCommissionAmount: Float
+
+  commissionConfigured: Boolean!
+
+  # Transaction date
   createdAt: String!
 }
-  type GiftHistoryFinancialSummary {
+
+# =====================================================
+# GIFT HISTORY FINANCIAL SUMMARY
+# =====================================================
+
+type GiftHistoryFinancialSummary {
   totalGiftAmount: Float!
+
   totalAstrologerCommission: Float!
+
   totalDhwaniCommission: Float!
+
+  configuredGiftCount: Int!
+
+  unconfiguredGiftCount: Int!
+
+  unconfiguredGiftAmount: Float!
+
+  isCommissionSummaryComplete: Boolean!
 }
-  type GiftHistoryRes {
+
+# =====================================================
+# GIFT HISTORY RESPONSE
+# =====================================================
+
+type GiftHistoryRes {
   totalCount: Int!
+
   currentPage: Int!
+
   totalPages: Int!
 
   financialSummary: GiftHistoryFinancialSummary!
 
-  data: [GiftHistoryData!]!
+  data: [GiftHistoryReportItem!]!
 }
 
   # ==========================================
@@ -2997,9 +3031,15 @@ type AstrologerGift {
     getCallRecording(sessionId: ID!): CallRecording
     getSessionRemedies(sessionId: String!): [SessionRemedy!]!
     getGiftHistory(
-    page: Int = 1
-    limit: Int = 20
-  ): GiftHistoryRes!
+  page: Int = 1
+  limit: Int = 20
+  search: String
+  userId: ID
+  astrologerId: ID
+  giftId: ID
+  startDate: String
+  endDate: String
+): GiftHistoryRes!
     freeServices: [FreeService!]!
     getAppVersions: [AppVersion!]!
     getLatestAppVersion(platform: PlatformType!): AppVersion
