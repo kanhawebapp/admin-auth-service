@@ -2262,7 +2262,7 @@ model KundaliBooking {
   id String @id @default(cuid())
 
   userId String
-  userId String
+  
 user   User @relation(fields: [userId], references: [id])
 
   kundaliProductId String
