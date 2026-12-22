@@ -2321,16 +2321,10 @@ model KundaliPaymentOrder {
   id String @id @default(uuid())
 
   userId String
-  user   User @relation(
-    fields: [userId],
-    references: [id]
-  )
+  user   User @relation(fields: [userId],references: [id])
 
   bookingId String
-  booking   KundaliBooking @relation(
-    fields: [bookingId],
-    references: [id]
-  )
+  booking   KundaliBooking @relation(fields: [bookingId],references: [id])
 
   razorpayOrderId   String? @unique
   razorpayPaymentId String? @unique
