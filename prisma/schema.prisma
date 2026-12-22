@@ -2266,10 +2266,7 @@ model KundaliBooking {
 user   User @relation(fields: [userId], references: [id])
 
   kundaliProductId String
-  kundaliProduct   KundaliProduct @relation(
-    fields: [kundaliProductId],
-    references: [id]
-  )
+  kundaliProduct   KundaliProduct @relation(fields: [kundaliProductId],references: [id])
 
   // Birth details
   name   String
