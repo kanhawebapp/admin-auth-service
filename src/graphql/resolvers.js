@@ -3574,7 +3574,7 @@ export const resolvers = {
           startDate,
           endDate,
           page = 1,
-          limit = 20,
+          limit = 30,
         },
       },
       { prisma },
