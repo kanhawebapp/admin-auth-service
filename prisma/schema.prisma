@@ -2319,6 +2319,7 @@ model KundaliBooking {
   @@index([userId, paymentStatus])
 }
 
+
 model KundaliPaymentOrder {
   id String @id @default(uuid())
 
