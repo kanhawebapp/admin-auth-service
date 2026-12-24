@@ -2989,6 +2989,27 @@ type GiftHistoryRes {
     name: String!
     sortOrder: Int
   }
+
+
+type KundaliProduct {
+  id: ID!
+  name: String!
+  code: String!
+  description: String
+  image: String
+  price: Float!
+  isActive: Boolean!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type KundaliProductResponse {
+  data: [KundaliProduct!]!
+  totalCount: Int!
+}
+
+
+
   type Query {
     getLanguages: [Language!]!
     getHealingEnquiries(
@@ -3308,6 +3329,8 @@ type GiftHistoryRes {
     getLiveInteractionHistory(
       searchInput: LiveInteractionHistorySearchInput
     ): LiveInteractionHistoryResponse!
+
+      getKundaliProducts: KundaliProductResponse!
   }
 
   type Mutation {
@@ -3723,6 +3746,27 @@ updatePricingConfig(
     ): Astrologer
 
     updateAstrologerRank(id: String!, rank: Int!): Astrologer!
+
+      createKundaliProduct(
+    name: String!
+    code: String!
+    description: String
+    image: String
+    price: Float!
+    isActive: Boolean
+  ): KundaliProduct!
+
+  updateKundaliProduct(
+    id: ID!
+    name: String
+    code: String
+    description: String
+    image: String
+    price: Float
+    isActive: Boolean
+  ): KundaliProduct!
+
+  deleteKundaliProduct(id: ID!): Boolean!
   }
 `;
 

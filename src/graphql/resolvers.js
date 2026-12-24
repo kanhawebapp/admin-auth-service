@@ -3574,7 +3574,7 @@ export const resolvers = {
           startDate,
           endDate,
           page = 1,
-          limit = 20,
+          limit = 30,
         },
       },
       { prisma },
@@ -7785,6 +7785,25 @@ getGiftHistory: async (
           sortOrder: "asc",
         },
       });
+    },
+        getKundaliProducts: async () => {
+      const [products, totalCount] = await Promise.all([
+        prisma.kundaliProduct.findMany({
+          orderBy: {
+            createdAt: "desc",
+          },
+        }),
+
+        prisma.kundaliProduct.count(),
+      ]);
+
+      return {
+        data: products.map((product) => ({
+          ...product,
+          price: Number(product.price),
+        })),
+        totalCount,
+      };
     },
   },
 
@@ -12710,6 +12729,80 @@ getGiftHistory: async (
         throw new Error(error.message || "Failed to update astrologer rank");
       }
     },
+
+     createKundaliProduct: async (_, args) => {
+      const product = await prisma.kundaliProduct.create({
+        data: {
+          name: args.name,
+          code: args.code,
+          description: args.description || null,
+          image: args.image || null,
+          price: args.price,
+          isActive: args.isActive ?? true,
+        },
+      });
+
+      return {
+        ...product,
+        price: Number(product.price),
+      };
+    },
+
+    // UPDATE
+    updateKundaliProduct: async (_, args) => {
+      const { id, ...updateData } = args;
+
+      const existingProduct =
+        await prisma.kundaliProduct.findUnique({
+          where: { id },
+        });
+
+      if (!existingProduct) {
+        throw new Error("Kundali product not found");
+      }
+
+      const product = await prisma.kundaliProduct.update({
+        where: { id },
+        data: updateData,
+      });
+
+      return {
+        ...product,
+        price: Number(product.price),
+      };
+    },
+
+    // DELETE
+    deleteKundaliProduct: async (_, { id }) => {
+      const existingProduct =
+        await prisma.kundaliProduct.findUnique({
+          where: { id },
+        });
+
+      if (!existingProduct) {
+        throw new Error("Kundali product not found");
+      }
+
+      // Check existing bookings before deleting
+      const bookingCount = await prisma.kundaliBooking.count({
+        where: {
+          kundaliProductId: id,
+        },
+      });
+
+      if (bookingCount > 0) {
+        throw new Error(
+          "This product has existing bookings. Deactivate it instead of deleting."
+        );
+      }
+
+      await prisma.kundaliProduct.delete({
+        where: { id },
+      });
+
+      return true;
+    },
+ 
   },
 
   Blog: {
