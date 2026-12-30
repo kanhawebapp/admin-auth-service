@@ -12735,6 +12735,7 @@ getGiftHistory: async (
         data: {
           name: args.name,
           code: args.code,
+          category: args.category,
           description: args.description || null,
           image: args.image || null,
           price: args.price,

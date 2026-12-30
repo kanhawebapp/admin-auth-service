@@ -2995,6 +2995,7 @@ type KundaliProduct {
   id: ID!
   name: String!
   code: String!
+  category: String!
   description: String
   image: String
   price: Float!
@@ -3750,6 +3751,7 @@ updatePricingConfig(
       createKundaliProduct(
     name: String!
     code: String!
+    category: String!
     description: String
     image: String
     price: Float!
@@ -3760,6 +3762,7 @@ updatePricingConfig(
     id: ID!
     name: String
     code: String
+    category: String
     description: String
     image: String
     price: Float
