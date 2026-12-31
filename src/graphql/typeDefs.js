@@ -3422,6 +3422,22 @@ const typeDefs = gql`
     ): LiveInteractionHistoryResponse!
 
     getKundaliProducts: KundaliProductResponse!
+
+     getdownloadedKundaliReport(
+      page: Int
+      limit: Int
+      query: String
+      paymentStatus: PaymentStatus
+      reportStatus: KundaliReportStatus
+      productCode: String
+      country: String
+      state: String
+      city: String
+      platform: String
+      downloadedOnly: Boolean
+      startDate: String
+      endDate: String
+    ): AdminDownloadedKundaliReportResponse!
   }
 
   type Mutation {
@@ -3860,21 +3876,7 @@ const typeDefs = gql`
 
     deleteKundaliProduct(id: ID!): Boolean!
 
-    getdownloadedKundaliReport(
-      page: Int
-      limit: Int
-      query: String
-      paymentStatus: PaymentStatus
-      reportStatus: KundaliReportStatus
-      productCode: String
-      country: String
-      state: String
-      city: String
-      platform: String
-      downloadedOnly: Boolean
-      startDate: String
-      endDate: String
-    ): AdminDownloadedKundaliReportResponse!
+   
   }
 `;
 
