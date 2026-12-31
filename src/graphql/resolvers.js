@@ -103,7 +103,7 @@ const handleUpload = async (file) => {
         if (size > MAX_SIZE) {
           stream.destroy();
           out.destroy();
-          fs.unlink(uploadPath, () => {});
+          fs.unlink(uploadPath, () => { });
           reject(new Error("File too large (max 5MB)"));
         }
       });
@@ -138,7 +138,7 @@ async function logGraphQLEvent(type, operation, userId = null, details = {}) {
       details,
       timestamp: new Date(),
     });
-  } catch (error) {}
+  } catch (error) { }
 }
 
 async function checkPermission(context, requiredPermission) {
@@ -740,42 +740,42 @@ export const resolvers = {
         const where = {
           ...(query
             ? {
-                OR: [
-                  {
-                    name: {
-                      contains: query,
-                      mode: "insensitive",
-                    },
+              OR: [
+                {
+                  name: {
+                    contains: query,
+                    mode: "insensitive",
                   },
-                  {
-                    displayName: {
-                      contains: query,
-                      mode: "insensitive",
-                    },
+                },
+                {
+                  displayName: {
+                    contains: query,
+                    mode: "insensitive",
                   },
-                  {
-                    email: {
-                      contains: query,
-                      mode: "insensitive",
-                    },
+                },
+                {
+                  email: {
+                    contains: query,
+                    mode: "insensitive",
                   },
-                  {
-                    contactNo: {
-                      contains: query,
-                    },
+                },
+                {
+                  contactNo: {
+                    contains: query,
                   },
-                  {
-                    skills: {
-                      has: query,
-                    },
+                },
+                {
+                  skills: {
+                    has: query,
                   },
-                  {
-                    languages: {
-                      has: query,
-                    },
+                },
+                {
+                  languages: {
+                    has: query,
                   },
-                ],
-              }
+                },
+              ],
+            }
             : {}),
         };
 
@@ -2362,30 +2362,30 @@ export const resolvers = {
         const allWalletTransactions =
           walletIds.length > 0
             ? await prisma.walletTransaction.findMany({
-                where: {
-                  userWalletId: {
-                    in: walletIds,
-                  },
+              where: {
+                userWalletId: {
+                  in: walletIds,
                 },
+              },
 
-                select: {
-                  id: true,
-                  userWalletId: true,
-                  type: true,
-                  coins: true,
-                  updatedBalance: true,
-                  createdAt: true,
+              select: {
+                id: true,
+                userWalletId: true,
+                type: true,
+                coins: true,
+                updatedBalance: true,
+                createdAt: true,
+              },
+
+              orderBy: [
+                {
+                  createdAt: "desc",
                 },
-
-                orderBy: [
-                  {
-                    createdAt: "desc",
-                  },
-                  {
-                    id: "desc",
-                  },
-                ],
-              })
+                {
+                  id: "desc",
+                },
+              ],
+            })
             : [];
 
         // =========================================================
@@ -2395,17 +2395,17 @@ export const resolvers = {
         const wallets =
           walletIds.length > 0
             ? await prisma.userWallet.findMany({
-                where: {
-                  id: {
-                    in: walletIds,
-                  },
+              where: {
+                id: {
+                  in: walletIds,
                 },
+              },
 
-                select: {
-                  id: true,
-                  balanceCoins: true,
-                },
-              })
+              select: {
+                id: true,
+                balanceCoins: true,
+              },
+            })
             : [];
 
         const currentBalanceMap = new Map();
@@ -4644,584 +4644,584 @@ export const resolvers = {
         throw new Error(error.message);
       }
     },
-getGiftHistory: async (
-  _,
-  {
-    page = 1,
-    limit = 20,
-    search,
-    userId,
-    astrologerId,
-    giftId,
-    startDate,
-    endDate,
-  },
-  { prisma }
-) => {
-  try {
-    // =====================================================
-    // STEP 1: PAGINATION
-    // =====================================================
+    getGiftHistory: async (
+      _,
+      {
+        page = 1,
+        limit = 20,
+        search,
+        userId,
+        astrologerId,
+        giftId,
+        startDate,
+        endDate,
+      },
+      { prisma }
+    ) => {
+      try {
+        // =====================================================
+        // STEP 1: PAGINATION
+        // =====================================================
 
-    const safePage = Math.max(
-      1,
-      Math.trunc(Number(page) || 1)
-    );
+        const safePage = Math.max(
+          1,
+          Math.trunc(Number(page) || 1)
+        );
 
-    const safeLimit = Math.min(
-      100,
-      Math.max(
-        1,
-        Math.trunc(Number(limit) || 20)
-      )
-    );
+        const safeLimit = Math.min(
+          100,
+          Math.max(
+            1,
+            Math.trunc(Number(limit) || 20)
+          )
+        );
 
-    const skip = (safePage - 1) * safeLimit;
+        const skip = (safePage - 1) * safeLimit;
 
-    // =====================================================
-    // STEP 2: HELPER FUNCTIONS
-    // =====================================================
+        // =====================================================
+        // STEP 2: HELPER FUNCTIONS
+        // =====================================================
 
-    const roundAmount = (amount) => {
-      return (
-        Math.round(
-          (Number(amount) + Number.EPSILON) * 100
-        ) / 100
-      );
-    };
-
-    // Calculate astrologer and Dhwani commissions
-    const calculateCommission = (giftPrice, percent) => {
-      const amount = Number(giftPrice);
-
-      // Validate commission configuration
-      if (
-        percent == null ||
-        !Number.isFinite(Number(percent)) ||
-        Number(percent) < 0 ||
-        Number(percent) > 100
-      ) {
-        return {
-          astrologerCommissionPercent: null,
-          dhwaniCommissionPercent: null,
-          astrologerCommissionAmount: null,
-          dhwaniCommissionAmount: null,
-          commissionConfigured: false,
+        const roundAmount = (amount) => {
+          return (
+            Math.round(
+              (Number(amount) + Number.EPSILON) * 100
+            ) / 100
+          );
         };
-      }
 
-      const commissionPercent = Number(percent);
+        // Calculate astrologer and Dhwani commissions
+        const calculateCommission = (giftPrice, percent) => {
+          const amount = Number(giftPrice);
 
-      // Astrologer commission amount
-      const astrologerCommissionAmount = roundAmount(
-        (amount * commissionPercent) / 100
-      );
+          // Validate commission configuration
+          if (
+            percent == null ||
+            !Number.isFinite(Number(percent)) ||
+            Number(percent) < 0 ||
+            Number(percent) > 100
+          ) {
+            return {
+              astrologerCommissionPercent: null,
+              dhwaniCommissionPercent: null,
+              astrologerCommissionAmount: null,
+              dhwaniCommissionAmount: null,
+              commissionConfigured: false,
+            };
+          }
 
-      // Dhwani commission amount
-      const dhwaniCommissionAmount = roundAmount(
-        amount - astrologerCommissionAmount
-      );
+          const commissionPercent = Number(percent);
 
-      return {
-        astrologerCommissionPercent: commissionPercent,
+          // Astrologer commission amount
+          const astrologerCommissionAmount = roundAmount(
+            (amount * commissionPercent) / 100
+          );
 
-        dhwaniCommissionPercent: roundAmount(
-          100 - commissionPercent
-        ),
+          // Dhwani commission amount
+          const dhwaniCommissionAmount = roundAmount(
+            amount - astrologerCommissionAmount
+          );
 
-        astrologerCommissionAmount,
+          return {
+            astrologerCommissionPercent: commissionPercent,
 
-        dhwaniCommissionAmount,
+            dhwaniCommissionPercent: roundAmount(
+              100 - commissionPercent
+            ),
 
-        commissionConfigured: true,
-      };
-    };
+            astrologerCommissionAmount,
 
-    // =====================================================
-    // STEP 3: FILTER CONDITIONS
-    // =====================================================
+            dhwaniCommissionAmount,
 
-    const where = {};
+            commissionConfigured: true,
+          };
+        };
 
-    if (userId) {
-      where.userId = userId;
-    }
+        // =====================================================
+        // STEP 3: FILTER CONDITIONS
+        // =====================================================
 
-    if (astrologerId) {
-      where.astrologerId = astrologerId;
-    }
+        const where = {};
 
-    if (giftId) {
-      where.giftId = giftId;
-    }
-
-    // =====================================================
-    // STEP 4: DATE RANGE FILTER (IST)
-    // =====================================================
-
-    if (startDate || endDate) {
-      where.createdAt = {};
-
-      if (startDate) {
-        const fromDate = /^\d{4}-\d{2}-\d{2}$/.test(
-          startDate
-        )
-          ? new Date(`${startDate}T00:00:00.000+05:30`)
-          : new Date(startDate);
-
-        if (Number.isNaN(fromDate.getTime())) {
-          throw new Error("Invalid start date");
+        if (userId) {
+          where.userId = userId;
         }
 
-        where.createdAt.gte = fromDate;
-      }
-
-      if (endDate) {
-        const toDate = /^\d{4}-\d{2}-\d{2}$/.test(
-          endDate
-        )
-          ? new Date(`${endDate}T23:59:59.999+05:30`)
-          : new Date(endDate);
-
-        if (Number.isNaN(toDate.getTime())) {
-          throw new Error("Invalid end date");
+        if (astrologerId) {
+          where.astrologerId = astrologerId;
         }
 
-        where.createdAt.lte = toDate;
-      }
+        if (giftId) {
+          where.giftId = giftId;
+        }
 
-      if (
-        where.createdAt.gte &&
-        where.createdAt.lte &&
-        where.createdAt.gte > where.createdAt.lte
-      ) {
+        // =====================================================
+        // STEP 4: DATE RANGE FILTER (IST)
+        // =====================================================
+
+        if (startDate || endDate) {
+          where.createdAt = {};
+
+          if (startDate) {
+            const fromDate = /^\d{4}-\d{2}-\d{2}$/.test(
+              startDate
+            )
+              ? new Date(`${startDate}T00:00:00.000+05:30`)
+              : new Date(startDate);
+
+            if (Number.isNaN(fromDate.getTime())) {
+              throw new Error("Invalid start date");
+            }
+
+            where.createdAt.gte = fromDate;
+          }
+
+          if (endDate) {
+            const toDate = /^\d{4}-\d{2}-\d{2}$/.test(
+              endDate
+            )
+              ? new Date(`${endDate}T23:59:59.999+05:30`)
+              : new Date(endDate);
+
+            if (Number.isNaN(toDate.getTime())) {
+              throw new Error("Invalid end date");
+            }
+
+            where.createdAt.lte = toDate;
+          }
+
+          if (
+            where.createdAt.gte &&
+            where.createdAt.lte &&
+            where.createdAt.gte > where.createdAt.lte
+          ) {
+            throw new Error(
+              "Start date cannot be greater than end date"
+            );
+          }
+        }
+
+        // =====================================================
+        // STEP 5: SEARCH FILTER
+        // =====================================================
+
+        const searchText = String(search || "").trim();
+
+        if (searchText) {
+          where.OR = [
+            // Search by gift name
+            {
+              giftName: {
+                contains: searchText,
+                mode: "insensitive",
+              },
+            },
+
+            // Search by user name
+            {
+              user: {
+                is: {
+                  name: {
+                    contains: searchText,
+                    mode: "insensitive",
+                  },
+                },
+              },
+            },
+
+            // Search by user mobile
+            {
+              user: {
+                is: {
+                  mobile: {
+                    contains: searchText,
+                  },
+                },
+              },
+            },
+
+            // Search by astrologer name
+            {
+              astrologer: {
+                is: {
+                  name: {
+                    contains: searchText,
+                    mode: "insensitive",
+                  },
+                },
+              },
+            },
+
+            // Search by astrologer display name
+            {
+              astrologer: {
+                is: {
+                  displayName: {
+                    contains: searchText,
+                    mode: "insensitive",
+                  },
+                },
+              },
+            },
+
+            // Search by astrologer mobile
+            {
+              astrologer: {
+                is: {
+                  contactNo: {
+                    contains: searchText,
+                  },
+                },
+              },
+            },
+          ];
+        }
+
+        // =====================================================
+        // STEP 6: FETCH GIFT HISTORY AND FINANCIAL DATA
+        // =====================================================
+
+        const [data, totalCount, groupedGiftHistory] =
+          await Promise.all([
+            // -------------------------------------------------
+            // Fetch paginated gift history
+            // -------------------------------------------------
+
+            prisma.giftHistory.findMany({
+              where,
+
+              select: {
+                id: true,
+                userId: true,
+                astrologerId: true,
+                giftId: true,
+                giftName: true,
+                giftPrice: true,
+                createdAt: true,
+
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                    mobile: true,
+                    countryCode: true,
+                  },
+                },
+
+                astrologer: {
+                  select: {
+                    id: true,
+                    name: true,
+                    displayName: true,
+                    contactNo: true,
+                  },
+                },
+
+                gift: {
+                  select: {
+                    id: true,
+                    name: true,
+                    image: true,
+                  },
+                },
+              },
+
+              orderBy: [
+                {
+                  createdAt: "desc",
+                },
+                {
+                  id: "desc",
+                },
+              ],
+
+              skip,
+              take: safeLimit,
+            }),
+
+            // -------------------------------------------------
+            // Total filtered records
+            // -------------------------------------------------
+
+            prisma.giftHistory.count({
+              where,
+            }),
+
+            // -------------------------------------------------
+            // Group by astrologer and gift price
+            //
+            // Grouping by gift price allows the summary to use
+            // the same per-gift rounding as the report rows.
+            // -------------------------------------------------
+
+            prisma.giftHistory.groupBy({
+              by: ["astrologerId", "giftPrice"],
+
+              where,
+
+              _sum: {
+                giftPrice: true,
+              },
+
+              _count: {
+                _all: true,
+              },
+            }),
+          ]);
+
+        // =====================================================
+        // STEP 7: GET UNIQUE ASTROLOGER IDS
+        // =====================================================
+
+        const astrologerIds = [
+          ...new Set([
+            ...groupedGiftHistory.map(
+              (item) => item.astrologerId
+            ),
+
+            ...data.map(
+              (item) => item.astrologerId
+            ),
+          ]),
+        ];
+
+        // =====================================================
+        // STEP 8: FETCH ASTROLOGER GIFT COMMISSION
+        // =====================================================
+
+        const pricingData = astrologerIds.length
+          ? await prisma.astrologerPricing.findMany({
+            where: {
+              astrologerId: {
+                in: astrologerIds,
+              },
+
+              // Correct PricingType enum
+              type: "GIFT_COMMISSION",
+
+              isActive: true,
+            },
+
+            select: {
+              astrologerId: true,
+              commissionPercent: true,
+            },
+          })
+          : [];
+
+        // =====================================================
+        // STEP 9: CREATE COMMISSION MAP
+        // =====================================================
+
+        const commissionMap = new Map(
+          pricingData.map((item) => [
+            item.astrologerId,
+            item.commissionPercent,
+          ])
+        );
+
+        // =====================================================
+        // STEP 10: MAP GIFT HISTORY RESPONSE
+        // =====================================================
+
+        const mappedData = data.map((item) => {
+          const commissionPercent = commissionMap.get(
+            item.astrologerId
+          );
+
+          const commission = calculateCommission(
+            item.giftPrice,
+            commissionPercent
+          );
+
+          return {
+            id: item.id,
+
+            // -------------------------------------------------
+            // User details
+            // -------------------------------------------------
+
+            userId: item.userId,
+
+            userName:
+              item.user?.name || "N/A",
+
+            userMobile:
+              item.user?.mobile || null,
+
+            userCountryCode:
+              item.user?.countryCode || null,
+
+            // -------------------------------------------------
+            // Astrologer details
+            // -------------------------------------------------
+
+            astrologerId: item.astrologerId,
+
+            astrologerName:
+              item.astrologer?.name || "N/A",
+
+            astrologerDisplayName:
+              item.astrologer?.displayName ||
+              item.astrologer?.name ||
+              "N/A",
+
+            astrologerMobile:
+              item.astrologer?.contactNo || null,
+
+            // -------------------------------------------------
+            // Gift details
+            // -------------------------------------------------
+
+            giftId: item.giftId,
+
+            giftName: item.giftName,
+
+            giftImage:
+              item.gift?.image || null,
+
+            giftPrice: item.giftPrice,
+
+            // -------------------------------------------------
+            // Commission details
+            // -------------------------------------------------
+
+            astrologerCommissionPercent:
+              commission.astrologerCommissionPercent,
+
+            dhwaniCommissionPercent:
+              commission.dhwaniCommissionPercent,
+
+            astrologerCommissionAmount:
+              commission.astrologerCommissionAmount,
+
+            dhwaniCommissionAmount:
+              commission.dhwaniCommissionAmount,
+
+            commissionConfigured:
+              commission.commissionConfigured,
+
+            // -------------------------------------------------
+            // Transaction date
+            // -------------------------------------------------
+
+            createdAt: item.createdAt.toISOString(),
+          };
+        });
+
+        // =====================================================
+        // STEP 11: OVERALL FINANCIAL SUMMARY
+        // =====================================================
+
+        let totalGiftAmount = 0;
+
+        let totalAstrologerCommission = 0;
+
+        let totalDhwaniCommission = 0;
+
+        let configuredGiftCount = 0;
+
+        let unconfiguredGiftCount = 0;
+
+        let unconfiguredGiftAmount = 0;
+
+        for (const item of groupedGiftHistory) {
+          const giftAmount = Number(
+            item._sum.giftPrice || 0
+          );
+
+          const giftCount = item._count._all;
+
+          totalGiftAmount += giftAmount;
+
+          const commissionPercent = commissionMap.get(
+            item.astrologerId
+          );
+
+          // Calculate commission for one gift
+          const commission = calculateCommission(
+            item.giftPrice,
+            commissionPercent
+          );
+
+          // -------------------------------------------------
+          // Missing or invalid commission configuration
+          // -------------------------------------------------
+
+          if (!commission.commissionConfigured) {
+            unconfiguredGiftAmount += giftAmount;
+
+            unconfiguredGiftCount += giftCount;
+
+            continue;
+          }
+
+          // -------------------------------------------------
+          // Valid commission configuration
+          // -------------------------------------------------
+
+          configuredGiftCount += giftCount;
+
+          totalAstrologerCommission +=
+            commission.astrologerCommissionAmount *
+            giftCount;
+
+          totalDhwaniCommission +=
+            commission.dhwaniCommissionAmount *
+            giftCount;
+        }
+
+        // =====================================================
+        // STEP 12: RETURN FINAL RESPONSE
+        // =====================================================
+
+        return {
+          totalCount,
+
+          currentPage: safePage,
+
+          totalPages: Math.ceil(
+            totalCount / safeLimit
+          ),
+
+          financialSummary: {
+            totalGiftAmount: roundAmount(
+              totalGiftAmount
+            ),
+
+            totalAstrologerCommission: roundAmount(
+              totalAstrologerCommission
+            ),
+
+            totalDhwaniCommission: roundAmount(
+              totalDhwaniCommission
+            ),
+
+            configuredGiftCount,
+
+            unconfiguredGiftCount,
+
+            unconfiguredGiftAmount: roundAmount(
+              unconfiguredGiftAmount
+            ),
+
+            isCommissionSummaryComplete:
+              unconfiguredGiftCount === 0,
+          },
+
+          data: mappedData,
+        };
+      } catch (error) {
+        console.error(
+          "getGiftHistory ERROR:",
+          error
+        );
+
         throw new Error(
-          "Start date cannot be greater than end date"
+          error.message || "Failed to fetch gift history"
         );
       }
-    }
-
-    // =====================================================
-    // STEP 5: SEARCH FILTER
-    // =====================================================
-
-    const searchText = String(search || "").trim();
-
-    if (searchText) {
-      where.OR = [
-        // Search by gift name
-        {
-          giftName: {
-            contains: searchText,
-            mode: "insensitive",
-          },
-        },
-
-        // Search by user name
-        {
-          user: {
-            is: {
-              name: {
-                contains: searchText,
-                mode: "insensitive",
-              },
-            },
-          },
-        },
-
-        // Search by user mobile
-        {
-          user: {
-            is: {
-              mobile: {
-                contains: searchText,
-              },
-            },
-          },
-        },
-
-        // Search by astrologer name
-        {
-          astrologer: {
-            is: {
-              name: {
-                contains: searchText,
-                mode: "insensitive",
-              },
-            },
-          },
-        },
-
-        // Search by astrologer display name
-        {
-          astrologer: {
-            is: {
-              displayName: {
-                contains: searchText,
-                mode: "insensitive",
-              },
-            },
-          },
-        },
-
-        // Search by astrologer mobile
-        {
-          astrologer: {
-            is: {
-              contactNo: {
-                contains: searchText,
-              },
-            },
-          },
-        },
-      ];
-    }
-
-    // =====================================================
-    // STEP 6: FETCH GIFT HISTORY AND FINANCIAL DATA
-    // =====================================================
-
-    const [data, totalCount, groupedGiftHistory] =
-      await Promise.all([
-        // -------------------------------------------------
-        // Fetch paginated gift history
-        // -------------------------------------------------
-
-        prisma.giftHistory.findMany({
-          where,
-
-          select: {
-            id: true,
-            userId: true,
-            astrologerId: true,
-            giftId: true,
-            giftName: true,
-            giftPrice: true,
-            createdAt: true,
-
-            user: {
-              select: {
-                id: true,
-                name: true,
-                mobile: true,
-                countryCode: true,
-              },
-            },
-
-            astrologer: {
-              select: {
-                id: true,
-                name: true,
-                displayName: true,
-                contactNo: true,
-              },
-            },
-
-            gift: {
-              select: {
-                id: true,
-                name: true,
-                image: true,
-              },
-            },
-          },
-
-          orderBy: [
-            {
-              createdAt: "desc",
-            },
-            {
-              id: "desc",
-            },
-          ],
-
-          skip,
-          take: safeLimit,
-        }),
-
-        // -------------------------------------------------
-        // Total filtered records
-        // -------------------------------------------------
-
-        prisma.giftHistory.count({
-          where,
-        }),
-
-        // -------------------------------------------------
-        // Group by astrologer and gift price
-        //
-        // Grouping by gift price allows the summary to use
-        // the same per-gift rounding as the report rows.
-        // -------------------------------------------------
-
-        prisma.giftHistory.groupBy({
-          by: ["astrologerId", "giftPrice"],
-
-          where,
-
-          _sum: {
-            giftPrice: true,
-          },
-
-          _count: {
-            _all: true,
-          },
-        }),
-      ]);
-
-    // =====================================================
-    // STEP 7: GET UNIQUE ASTROLOGER IDS
-    // =====================================================
-
-    const astrologerIds = [
-      ...new Set([
-        ...groupedGiftHistory.map(
-          (item) => item.astrologerId
-        ),
-
-        ...data.map(
-          (item) => item.astrologerId
-        ),
-      ]),
-    ];
-
-    // =====================================================
-    // STEP 8: FETCH ASTROLOGER GIFT COMMISSION
-    // =====================================================
-
-    const pricingData = astrologerIds.length
-      ? await prisma.astrologerPricing.findMany({
-          where: {
-            astrologerId: {
-              in: astrologerIds,
-            },
-
-            // Correct PricingType enum
-            type: "GIFT_COMMISSION",
-
-            isActive: true,
-          },
-
-          select: {
-            astrologerId: true,
-            commissionPercent: true,
-          },
-        })
-      : [];
-
-    // =====================================================
-    // STEP 9: CREATE COMMISSION MAP
-    // =====================================================
-
-    const commissionMap = new Map(
-      pricingData.map((item) => [
-        item.astrologerId,
-        item.commissionPercent,
-      ])
-    );
-
-    // =====================================================
-    // STEP 10: MAP GIFT HISTORY RESPONSE
-    // =====================================================
-
-    const mappedData = data.map((item) => {
-      const commissionPercent = commissionMap.get(
-        item.astrologerId
-      );
-
-      const commission = calculateCommission(
-        item.giftPrice,
-        commissionPercent
-      );
-
-      return {
-        id: item.id,
-
-        // -------------------------------------------------
-        // User details
-        // -------------------------------------------------
-
-        userId: item.userId,
-
-        userName:
-          item.user?.name || "N/A",
-
-        userMobile:
-          item.user?.mobile || null,
-
-        userCountryCode:
-          item.user?.countryCode || null,
-
-        // -------------------------------------------------
-        // Astrologer details
-        // -------------------------------------------------
-
-        astrologerId: item.astrologerId,
-
-        astrologerName:
-          item.astrologer?.name || "N/A",
-
-        astrologerDisplayName:
-          item.astrologer?.displayName ||
-          item.astrologer?.name ||
-          "N/A",
-
-        astrologerMobile:
-          item.astrologer?.contactNo || null,
-
-        // -------------------------------------------------
-        // Gift details
-        // -------------------------------------------------
-
-        giftId: item.giftId,
-
-        giftName: item.giftName,
-
-        giftImage:
-          item.gift?.image || null,
-
-        giftPrice: item.giftPrice,
-
-        // -------------------------------------------------
-        // Commission details
-        // -------------------------------------------------
-
-        astrologerCommissionPercent:
-          commission.astrologerCommissionPercent,
-
-        dhwaniCommissionPercent:
-          commission.dhwaniCommissionPercent,
-
-        astrologerCommissionAmount:
-          commission.astrologerCommissionAmount,
-
-        dhwaniCommissionAmount:
-          commission.dhwaniCommissionAmount,
-
-        commissionConfigured:
-          commission.commissionConfigured,
-
-        // -------------------------------------------------
-        // Transaction date
-        // -------------------------------------------------
-
-        createdAt: item.createdAt.toISOString(),
-      };
-    });
-
-    // =====================================================
-    // STEP 11: OVERALL FINANCIAL SUMMARY
-    // =====================================================
-
-    let totalGiftAmount = 0;
-
-    let totalAstrologerCommission = 0;
-
-    let totalDhwaniCommission = 0;
-
-    let configuredGiftCount = 0;
-
-    let unconfiguredGiftCount = 0;
-
-    let unconfiguredGiftAmount = 0;
-
-    for (const item of groupedGiftHistory) {
-      const giftAmount = Number(
-        item._sum.giftPrice || 0
-      );
-
-      const giftCount = item._count._all;
-
-      totalGiftAmount += giftAmount;
-
-      const commissionPercent = commissionMap.get(
-        item.astrologerId
-      );
-
-      // Calculate commission for one gift
-      const commission = calculateCommission(
-        item.giftPrice,
-        commissionPercent
-      );
-
-      // -------------------------------------------------
-      // Missing or invalid commission configuration
-      // -------------------------------------------------
-
-      if (!commission.commissionConfigured) {
-        unconfiguredGiftAmount += giftAmount;
-
-        unconfiguredGiftCount += giftCount;
-
-        continue;
-      }
-
-      // -------------------------------------------------
-      // Valid commission configuration
-      // -------------------------------------------------
-
-      configuredGiftCount += giftCount;
-
-      totalAstrologerCommission +=
-        commission.astrologerCommissionAmount *
-        giftCount;
-
-      totalDhwaniCommission +=
-        commission.dhwaniCommissionAmount *
-        giftCount;
-    }
-
-    // =====================================================
-    // STEP 12: RETURN FINAL RESPONSE
-    // =====================================================
-
-    return {
-      totalCount,
-
-      currentPage: safePage,
-
-      totalPages: Math.ceil(
-        totalCount / safeLimit
-      ),
-
-      financialSummary: {
-        totalGiftAmount: roundAmount(
-          totalGiftAmount
-        ),
-
-        totalAstrologerCommission: roundAmount(
-          totalAstrologerCommission
-        ),
-
-        totalDhwaniCommission: roundAmount(
-          totalDhwaniCommission
-        ),
-
-        configuredGiftCount,
-
-        unconfiguredGiftCount,
-
-        unconfiguredGiftAmount: roundAmount(
-          unconfiguredGiftAmount
-        ),
-
-        isCommissionSummaryComplete:
-          unconfiguredGiftCount === 0,
-      },
-
-      data: mappedData,
-    };
-  } catch (error) {
-    console.error(
-      "getGiftHistory ERROR:",
-      error
-    );
-
-    throw new Error(
-      error.message || "Failed to fetch gift history"
-    );
-  }
-},
+    },
 
     getAstrologerNotices: async (_, __, { astrologer }) => {
       return await prisma.notice.findMany({
@@ -6301,7 +6301,7 @@ getGiftHistory: async (
             if (couponType === "DISCOUNT") {
               finalPaidAmount = Number(
                 paymentOrder.payableAmount ??
-                  Math.max(0, originalAmount - discountAmount),
+                Math.max(0, originalAmount - discountAmount),
               );
             } else if (couponType === "CASHBACK") {
               finalPaidAmount = Number(paymentOrder.payableAmount);
@@ -6385,326 +6385,233 @@ getGiftHistory: async (
       }
     },
     getdownloadedKundaliReport: async (
-  _,
-  {
-    page = 1,
-    limit = 20,
-    query,
-    paymentStatus,
-    reportStatus,
-    productCode,
-    country,
-    state,
-    city,
-    platform,
-    downloadedOnly = false,
-    startDate,
-    endDate,
-  },
-  context,
-) => {
-  try {
-    // ==========================================
-    // 1. SUPER_ADMIN ONLY
-    // ==========================================
+      _,
+      {
+        page = 1,
+        limit = 20,
+        query,
+        paymentStatus,
+        reportStatus,
+        productCode,
+        country,
+        state,
+        city,
+        platform,
+        downloadedOnly = false,
+        startDate,
+        endDate,
+      },
+      context,
+    ) => {
+      try {
+        // ==========================================
+        // 1. SUPER_ADMIN ONLY
+        // ==========================================
 
-    if (
-      !context.user ||
-      context.user.role?.name !== "SUPER_ADMIN"
-    ) {
-      throw new Error(
-        "Only SUPER_ADMIN can view Kundali report bookings",
-      );
-    }
+        if (
+          !context.user ||
+          context.user.role?.name !== "SUPER_ADMIN"
+        ) {
+          throw new Error(
+            "Only SUPER_ADMIN can view Kundali report bookings",
+          );
+        }
 
-    // ==========================================
-    // 2. PAGINATION
-    // ==========================================
+        // ==========================================
+        // 2. PAGINATION
+        // ==========================================
 
-    const currentPage = Math.max(
-      1,
-      Number(page) || 1,
-    );
+        const currentPage = Math.max(
+          1,
+          Number(page) || 1,
+        );
 
-    const take = Math.min(
-      Math.max(1, Number(limit) || 20),
-      100,
-    );
+        const take = Math.min(
+          Math.max(1, Number(limit) || 20),
+          100,
+        );
 
-    const skip = (currentPage - 1) * take;
+        const skip = (currentPage - 1) * take;
 
-    // ==========================================
-    // 3. BUILD BOOKING FILTERS
-    // ==========================================
+        // ==========================================
+        // 3. BUILD BOOKING FILTERS
+        // ==========================================
 
-    const where = {};
+        const where = {};
 
-    // Payment status filter
-    if (paymentStatus) {
-      where.paymentStatus = paymentStatus;
-    }
+        // Payment status filter
+        if (paymentStatus) {
+          where.paymentStatus = paymentStatus;
+        }
 
-    // Report status filter
-    if (reportStatus) {
-      where.reportStatus = reportStatus;
-    }
+        // Report status filter
+        if (reportStatus) {
+          where.reportStatus = reportStatus;
+        }
 
-    // Product code filter
-    if (productCode?.trim()) {
-      where.productCode = {
-        equals: productCode.trim(),
-        mode: "insensitive",
-      };
-    }
-
-    // Only reports downloaded at least once
-    if (downloadedOnly) {
-      where.downloadCount = {
-        gt: 0,
-      };
-    }
-
-    // ==========================================
-    // 4. SEARCH FILTER
-    // ==========================================
-
-    if (query?.trim()) {
-      const search = query.trim();
-
-      where.OR = [
-        {
-          id: {
-            contains: search,
+        // Product code filter
+        if (productCode?.trim()) {
+          where.productCode = {
+            equals: productCode.trim(),
             mode: "insensitive",
-          },
-        },
-        {
-          productName: {
-            contains: search,
+          };
+        }
+
+        // Only reports downloaded at least once
+        if (downloadedOnly) {
+          where.downloadCount = {
+            gt: 0,
+          };
+        }
+
+        // ==========================================
+        // 4. SEARCH FILTER
+        // ==========================================
+
+        if (query?.trim()) {
+          const search = query.trim();
+
+          where.OR = [
+            {
+              id: {
+                contains: search,
+                mode: "insensitive",
+              },
+            },
+            {
+              productName: {
+                contains: search,
+                mode: "insensitive",
+              },
+            },
+            {
+              productCode: {
+                contains: search,
+                mode: "insensitive",
+              },
+            },
+            {
+              user: {
+                name: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            },
+            {
+              user: {
+                mobile: {
+                  contains: search,
+                },
+              },
+            },
+          ];
+        }
+
+        // ==========================================
+        // 5. PAYMENT LOCATION FILTERS
+        // ==========================================
+
+        const paymentWhere = {};
+
+        if (country?.trim()) {
+          paymentWhere.country = {
+            equals: country.trim(),
             mode: "insensitive",
-          },
-        },
-        {
-          productCode: {
-            contains: search,
+          };
+        }
+
+        if (state?.trim()) {
+          paymentWhere.state = {
+            equals: state.trim(),
             mode: "insensitive",
-          },
-        },
-        {
-          user: {
-            name: {
-              contains: search,
-              mode: "insensitive",
-            },
-          },
-        },
-        {
-          user: {
-            mobile: {
-              contains: search,
-            },
-          },
-        },
-      ];
-    }
+          };
+        }
 
-    // ==========================================
-    // 5. PAYMENT LOCATION FILTERS
-    // ==========================================
+        if (city?.trim()) {
+          paymentWhere.city = {
+            equals: city.trim(),
+            mode: "insensitive",
+          };
+        }
 
-    const paymentWhere = {};
+        if (platform?.trim()) {
+          paymentWhere.platform = {
+            equals: platform.trim(),
+            mode: "insensitive",
+          };
+        }
 
-    if (country?.trim()) {
-      paymentWhere.country = {
-        equals: country.trim(),
-        mode: "insensitive",
-      };
-    }
+        // ==========================================
+        // 6. DATE FILTER
+        //
+        // Date filters apply to paidAt.
+        // ==========================================
 
-    if (state?.trim()) {
-      paymentWhere.state = {
-        equals: state.trim(),
-        mode: "insensitive",
-      };
-    }
+        if (startDate) {
+          const parsedStartDate = new Date(startDate);
 
-    if (city?.trim()) {
-      paymentWhere.city = {
-        equals: city.trim(),
-        mode: "insensitive",
-      };
-    }
+          if (Number.isNaN(parsedStartDate.getTime())) {
+            throw new Error("Invalid startDate");
+          }
 
-    if (platform?.trim()) {
-      paymentWhere.platform = {
-        equals: platform.trim(),
-        mode: "insensitive",
-      };
-    }
+          paymentWhere.paidAt = {
+            ...paymentWhere.paidAt,
+            gte: parsedStartDate,
+          };
+        }
 
-    // ==========================================
-    // 6. DATE FILTER
-    //
-    // Date filters apply to paidAt.
-    // ==========================================
+        if (endDate) {
+          const parsedEndDate = new Date(endDate);
 
-    if (startDate) {
-      const parsedStartDate = new Date(startDate);
+          if (Number.isNaN(parsedEndDate.getTime())) {
+            throw new Error("Invalid endDate");
+          }
 
-      if (Number.isNaN(parsedStartDate.getTime())) {
-        throw new Error("Invalid startDate");
-      }
+          // Include complete end date
+          if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+            parsedEndDate.setUTCHours(23, 59, 59, 999);
+          }
 
-      paymentWhere.paidAt = {
-        ...paymentWhere.paidAt,
-        gte: parsedStartDate,
-      };
-    }
+          paymentWhere.paidAt = {
+            ...paymentWhere.paidAt,
+            lte: parsedEndDate,
+          };
+        }
 
-    if (endDate) {
-      const parsedEndDate = new Date(endDate);
+        if (
+          paymentWhere.paidAt?.gte &&
+          paymentWhere.paidAt?.lte &&
+          paymentWhere.paidAt.gte > paymentWhere.paidAt.lte
+        ) {
+          throw new Error(
+            "startDate cannot be later than endDate",
+          );
+        }
 
-      if (Number.isNaN(parsedEndDate.getTime())) {
-        throw new Error("Invalid endDate");
-      }
+        // ==========================================
+        // 7. APPLY PAYMENT ORDER FILTER
+        // ==========================================
 
-      // Include complete end date
-      if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-        parsedEndDate.setUTCHours(23, 59, 59, 999);
-      }
+        const hasPaymentFilters =
+          Object.keys(paymentWhere).length > 0;
 
-      paymentWhere.paidAt = {
-        ...paymentWhere.paidAt,
-        lte: parsedEndDate,
-      };
-    }
+        if (hasPaymentFilters) {
+          where.paymentOrders = {
+            some: paymentWhere,
+          };
+        }
 
-    if (
-      paymentWhere.paidAt?.gte &&
-      paymentWhere.paidAt?.lte &&
-      paymentWhere.paidAt.gte > paymentWhere.paidAt.lte
-    ) {
-      throw new Error(
-        "startDate cannot be later than endDate",
-      );
-    }
+        // ==========================================
+        // 8. FETCH BOOKINGS AND TOTAL COUNT
+        // ==========================================
 
-    // ==========================================
-    // 7. APPLY PAYMENT ORDER FILTER
-    // ==========================================
+        const [bookings, total] = await Promise.all([
+          prisma.kundaliBooking.findMany({
+            where,
 
-    const hasPaymentFilters =
-      Object.keys(paymentWhere).length > 0;
-
-    if (hasPaymentFilters) {
-      where.paymentOrders = {
-        some: paymentWhere,
-      };
-    }
-
-    // ==========================================
-    // 8. FETCH BOOKINGS AND TOTAL COUNT
-    // ==========================================
-
-    const [bookings, total] = await Promise.all([
-      prisma.kundaliBooking.findMany({
-        where,
-
-        skip,
-        take,
-
-        orderBy: [
-          {
-            createdAt: "desc",
-          },
-          {
-            id: "desc",
-          },
-        ],
-
-        select: {
-          id: true,
-
-          userId: true,
-
-          kundaliProductId: true,
-
-          // ======================================
-          // KUNDALI PRODUCT SNAPSHOT
-          // ======================================
-
-          productName: true,
-
-          productCode: true,
-
-          reportYear: true,
-
-          language: true,
-
-          // ======================================
-          // BOOKING AMOUNT
-          // ======================================
-
-          amount: true,
-
-          // ======================================
-          // PAYMENT INFORMATION
-          // ======================================
-
-          paymentStatus: true,
-
-          paidAt: true,
-
-          // ======================================
-          // REPORT INFORMATION
-          // ======================================
-
-          reportStatus: true,
-
-          generatedAt: true,
-
-          generationError: true,
-
-          downloadCount: true,
-
-          lastDownloadedAt: true,
-
-          createdAt: true,
-
-          updatedAt: true,
-
-          // ======================================
-          // USER DETAILS
-          // ======================================
-
-          user: {
-            select: {
-              id: true,
-              name: true,
-              mobile: true,
-            },
-          },
-
-          // ======================================
-          // KUNDALI PRODUCT
-          // ======================================
-
-          kundaliProduct: {
-            select: {
-              id: true,
-              name: true,
-              code: true,
-              category: true,
-              image: true,
-            },
-          },
-
-          // ======================================
-          // PAYMENT ORDERS
-          // ======================================
-
-          paymentOrders: {
-            where: paymentWhere,
+            skip,
+            take,
 
             orderBy: [
               {
@@ -6718,1126 +6625,1219 @@ getGiftHistory: async (
             select: {
               id: true,
 
-              totalAmount: true,
+              userId: true,
 
-              payableAmount: true,
+              kundaliProductId: true,
 
-              discount: true,
+              // ======================================
+              // KUNDALI PRODUCT SNAPSHOT
+              // ======================================
 
-              cashback: true,
+              productName: true,
 
-              couponId: true,
+              productCode: true,
 
-              status: true,
+              reportYear: true,
 
-              currency: true,
+              language: true,
+
+              // ======================================
+              // BOOKING AMOUNT
+              // ======================================
+
+              amount: true,
+
+              // ======================================
+              // PAYMENT INFORMATION
+              // ======================================
+
+              paymentStatus: true,
 
               paidAt: true,
 
+              // ======================================
+              // REPORT INFORMATION
+              // ======================================
+
+              reportStatus: true,
+
+              generatedAt: true,
+
+              generationError: true,
+
+              downloadCount: true,
+
+              lastDownloadedAt: true,
+
               createdAt: true,
 
-              // ==================================
-              // RAZORPAY DETAILS
-              // ==================================
+              updatedAt: true,
 
-              razorpayOrderId: true,
+              // ======================================
+              // USER DETAILS
+              // ======================================
 
-              razorpayPaymentId: true,
-
-              // ==================================
-              // CUSTOMER LOCATION
-              // ==================================
-
-              country: true,
-
-              state: true,
-
-              city: true,
-
-              platform: true,
-
-              // ==================================
-              // COUPON DETAILS
-              // ==================================
-
-              coupon: {
+              user: {
                 select: {
                   id: true,
-                  code: true,
-                  type: true,
+                  name: true,
+                  mobile: true,
                 },
               },
 
-              // ==================================
-              // COUPON REDEMPTIONS
-              // ==================================
+              // ======================================
+              // KUNDALI PRODUCT
+              // ======================================
 
-              couponRedemptions: {
+              kundaliProduct: {
                 select: {
+                  id: true,
+                  name: true,
+                  code: true,
+                  category: true,
+                  image: true,
+                },
+              },
+
+              // ======================================
+              // PAYMENT ORDERS
+              // ======================================
+
+              paymentOrders: {
+                where: paymentWhere,
+
+                orderBy: [
+                  {
+                    createdAt: "desc",
+                  },
+                  {
+                    id: "desc",
+                  },
+                ],
+
+                select: {
+                  id: true,
+
+                  totalAmount: true,
+
+                  payableAmount: true,
+
                   discount: true,
+
+                  cashback: true,
+
+                  couponId: true,
+
+                  status: true,
+
+                  currency: true,
+
+                  paidAt: true,
+
+                  createdAt: true,
+
+                  // ==================================
+                  // RAZORPAY DETAILS
+                  // ==================================
+
+                  razorpayOrderId: true,
+
+                  razorpayPaymentId: true,
+
+                  // ==================================
+                  // CUSTOMER LOCATION
+                  // ==================================
+
+                  country: true,
+
+                  state: true,
+
+                  city: true,
+
+                  platform: true,
+
+                  // ==================================
+                  // COUPON DETAILS
+                  // ==================================
+
+                  coupon: {
+                    select: {
+                      id: true,
+                      code: true,
+                      type: true,
+                    },
+                  },
+
+                  // ==================================
+                  // COUPON REDEMPTIONS
+                  // ==================================
+
+                  couponRedemptions: {
+                    select: {
+                      discount: true,
+                    },
+                  },
                 },
               },
             },
-          },
-        },
-      }),
-
-      prisma.kundaliBooking.count({
-        where,
-      }),
-    ]);
-
-    // ==========================================
-    // 9. FORMAT RESPONSE
-    // ==========================================
-
-    const data = bookings.map((booking) => {
-      // Prefer a successful payment order.
-      // Otherwise select the latest matching attempt.
-
-      const paymentOrder =
-        booking.paymentOrders.find(
-          (order) => order.status === "PAID",
-        ) ??
-        booking.paymentOrders[0] ??
-        null;
-
-      const isPaid =
-        paymentOrder?.status === "PAID";
-
-      // ========================================
-      // ORIGINAL AMOUNT
-      // ========================================
-
-      const originalAmount = Number(
-        paymentOrder?.totalAmount ??
-          booking.amount ??
-          0,
-      );
-
-      // ========================================
-      // COUPON INFORMATION
-      // ========================================
-
-      const couponId =
-        paymentOrder?.couponId ?? null;
-
-      const couponName =
-        paymentOrder?.coupon?.code ?? null;
-
-      const couponType =
-        paymentOrder?.coupon?.type ?? null;
-
-      const isCouponApplied = Boolean(couponId);
+          }),
+
+          prisma.kundaliBooking.count({
+            where,
+          }),
+        ]);
+
+        // ==========================================
+        // 9. FORMAT RESPONSE
+        // ==========================================
+
+        const data = bookings.map((booking) => {
+          // Prefer a successful payment order.
+          // Otherwise select the latest matching attempt.
+
+          const paymentOrder =
+            booking.paymentOrders.find(
+              (order) => order.status === "PAID",
+            ) ??
+            booking.paymentOrders[0] ??
+            null;
+
+          const isPaid =
+            paymentOrder?.status === "PAID";
 
-      // ========================================
-      // DISCOUNT AMOUNT
-      // ========================================
+          // ========================================
+          // ORIGINAL AMOUNT
+          // ========================================
 
-      const discountAmount = Number(
-        paymentOrder?.discount ?? 0,
-      );
+          const originalAmount = Number(
+            paymentOrder?.totalAmount ??
+            booking.amount ??
+            0,
+          );
+
+          // ========================================
+          // COUPON INFORMATION
+          // ========================================
+
+          const couponId =
+            paymentOrder?.couponId ?? null;
+
+          const couponName =
+            paymentOrder?.coupon?.code ?? null;
 
-      // ========================================
-      // CASHBACK AMOUNT
-      // ========================================
+          const couponType =
+            paymentOrder?.coupon?.type ?? null;
 
-      const cashbackAmount = Number(
-        paymentOrder?.cashback ?? 0,
-      );
+          const isCouponApplied = Boolean(couponId);
 
-      // ========================================
-      // PAYABLE AMOUNT
-      // ========================================
+          // ========================================
+          // DISCOUNT AMOUNT
+          // ========================================
 
-      const payableAmount = Number(
-        paymentOrder?.payableAmount ??
-          booking.amount ??
-          0,
-      );
+          const discountAmount = Number(
+            paymentOrder?.discount ?? 0,
+          );
 
-      // ========================================
-      // ACTUAL PAID AMOUNT
-      //
-      // Pending or failed orders must not be
-      // counted as successful payments.
-      // ========================================
+          // ========================================
+          // CASHBACK AMOUNT
+          // ========================================
 
-      const finalPaidAmount = isPaid
-        ? payableAmount
-        : 0;
+          const cashbackAmount = Number(
+            paymentOrder?.cashback ?? 0,
+          );
 
-      // ========================================
-      // PAYMENT DATE
-      // ========================================
+          // ========================================
+          // PAYABLE AMOUNT
+          // ========================================
 
-      const paidAt = isPaid
-        ? paymentOrder?.paidAt ??
-          booking.paidAt ??
-          null
-        : null;
+          const payableAmount = Number(
+            paymentOrder?.payableAmount ??
+            booking.amount ??
+            0,
+          );
 
-      // ========================================
-      // RETURN REPORT DATA
-      // ========================================
+          // ========================================
+          // ACTUAL PAID AMOUNT
+          //
+          // Pending or failed orders must not be
+          // counted as successful payments.
+          // ========================================
 
-      return {
-        id: booking.id,
+          const finalPaidAmount = isPaid
+            ? payableAmount
+            : 0;
 
-        userId: booking.userId,
+          // ========================================
+          // PAYMENT DATE
+          // ========================================
 
-        paymentOrderId:
-          paymentOrder?.id ?? null,
+          const paidAt = isPaid
+            ? paymentOrder?.paidAt ??
+            booking.paidAt ??
+            null
+            : null;
 
-        kundaliProductId:
-          booking.kundaliProductId,
+          // ========================================
+          // RETURN REPORT DATA
+          // ========================================
 
-        // ======================================
-        // USER INFORMATION
-        // ======================================
+          return {
+            id: booking.id,
 
-        userName:
-          booking.user?.name ?? null,
+            userId: booking.userId,
 
-        userMobile:
-          booking.user?.mobile ?? null,
+            paymentOrderId:
+              paymentOrder?.id ?? null,
 
-        // ======================================
-        // PRODUCT INFORMATION
-        // ======================================
+            kundaliProductId:
+              booking.kundaliProductId,
 
-        productName:
-          booking.productName ||
-          booking.kundaliProduct?.name ||
-          null,
+            // ======================================
+            // USER INFORMATION
+            // ======================================
 
-        productCode:
-          booking.productCode ||
-          booking.kundaliProduct?.code ||
-          null,
+            userName:
+              booking.user?.name ?? null,
 
-        productImage:
-          booking.kundaliProduct?.image ?? null,
+            userMobile:
+              booking.user?.mobile ?? null,
 
-        category:
-          booking.kundaliProduct?.category ?? null,
+            // ======================================
+            // PRODUCT INFORMATION
+            // ======================================
 
-        reportYear:
-          booking.reportYear ?? null,
+            productName:
+              booking.productName ||
+              booking.kundaliProduct?.name ||
+              null,
 
-        language:
-          booking.language ?? null,
+            productCode:
+              booking.productCode ||
+              booking.kundaliProduct?.code ||
+              null,
 
-        // ======================================
-        // PAYMENT INFORMATION
-        // ======================================
+            productImage:
+              booking.kundaliProduct?.image ?? null,
 
-        amount: originalAmount,
+            category:
+              booking.kundaliProduct?.category ?? null,
 
-        originalAmount,
+            reportYear:
+              booking.reportYear ?? null,
 
-        payableAmount,
+            language:
+              booking.language ?? null,
 
-        paymentAmount: finalPaidAmount,
+            // ======================================
+            // PAYMENT INFORMATION
+            // ======================================
 
-        finalPaidAmount,
+            amount: originalAmount,
 
-        discountAmount,
+            originalAmount,
 
-        cashbackAmount,
+            payableAmount,
 
-        currency:
-          paymentOrder?.currency ?? "INR",
+            paymentAmount: finalPaidAmount,
 
-        paymentStatus:
-          booking.paymentStatus,
+            finalPaidAmount,
 
-        paymentOrderStatus:
-          paymentOrder?.status ?? null,
+            discountAmount,
 
-        paidAt:
-          paidAt?.toISOString() ?? null,
+            cashbackAmount,
 
-        // ======================================
-        // COUPON INFORMATION
-        // ======================================
+            currency:
+              paymentOrder?.currency ?? "INR",
 
-        couponId,
+            paymentStatus:
+              booking.paymentStatus,
 
-        couponName,
+            paymentOrderStatus:
+              paymentOrder?.status ?? null,
 
-        couponType,
+            paidAt:
+              paidAt?.toISOString() ?? null,
 
-        isCouponApplied,
+            // ======================================
+            // COUPON INFORMATION
+            // ======================================
 
-        isCouponRedeemed: Boolean(
-          paymentOrder?.couponRedemptions?.length,
-        ),
+            couponId,
 
-        // ======================================
-        // CUSTOMER LOCATION
-        // ======================================
+            couponName,
 
-        country:
-          paymentOrder?.country ?? null,
+            couponType,
 
-        state:
-          paymentOrder?.state ?? null,
+            isCouponApplied,
 
-        city:
-          paymentOrder?.city ?? null,
+            isCouponRedeemed: Boolean(
+              paymentOrder?.couponRedemptions?.length,
+            ),
 
-        platform:
-          paymentOrder?.platform ?? null,
+            // ======================================
+            // CUSTOMER LOCATION
+            // ======================================
 
-        // ======================================
-        // RAZORPAY INFORMATION
-        // ======================================
+            country:
+              paymentOrder?.country ?? null,
 
-        razorpayOrderId:
-          paymentOrder?.razorpayOrderId ?? null,
+            state:
+              paymentOrder?.state ?? null,
 
-        razorpayPaymentId:
-          paymentOrder?.razorpayPaymentId ?? null,
+            city:
+              paymentOrder?.city ?? null,
 
-        // ======================================
-        // REPORT GENERATION INFORMATION
-        // ======================================
+            platform:
+              paymentOrder?.platform ?? null,
 
-        reportStatus:
-          booking.reportStatus,
+            // ======================================
+            // RAZORPAY INFORMATION
+            // ======================================
 
-        generatedAt:
-          booking.generatedAt?.toISOString() ??
-          null,
+            razorpayOrderId:
+              paymentOrder?.razorpayOrderId ?? null,
 
-        generationError:
-          booking.generationError ?? null,
+            razorpayPaymentId:
+              paymentOrder?.razorpayPaymentId ?? null,
 
-        // ======================================
-        // DOWNLOAD INFORMATION
-        // ======================================
+            // ======================================
+            // REPORT GENERATION INFORMATION
+            // ======================================
 
-        downloadCount:
-          booking.downloadCount ?? 0,
+            reportStatus:
+              booking.reportStatus,
 
-        isDownloaded:
-          booking.downloadCount > 0,
+            generatedAt:
+              booking.generatedAt?.toISOString() ??
+              null,
 
-        lastDownloadedAt:
-          booking.lastDownloadedAt?.toISOString() ??
-          null,
+            generationError:
+              booking.generationError ?? null,
 
-        // ======================================
-        // TIMESTAMPS
-        // ======================================
+            // ======================================
+            // DOWNLOAD INFORMATION
+            // ======================================
 
-        bookingDate:
-          booking.createdAt.toISOString(),
+            downloadCount:
+              booking.downloadCount ?? 0,
 
-        createdAt:
-          booking.createdAt.toISOString(),
+            isDownloaded:
+              booking.downloadCount > 0,
 
-        updatedAt:
-          booking.updatedAt.toISOString(),
-      };
-    });
+            lastDownloadedAt:
+              booking.lastDownloadedAt?.toISOString() ??
+              null,
 
-    // ==========================================
-    // 10. RETURN FINAL RESPONSE
-    // ==========================================
+            // ======================================
+            // TIMESTAMPS
+            // ======================================
 
-    return {
-      success: true,
+            bookingDate:
+              booking.createdAt.toISOString(),
 
-      message:
-        "Kundali report bookings fetched successfully",
+            createdAt:
+              booking.createdAt.toISOString(),
 
-      total,
-
-      currentPage,
-
-      totalPages: Math.ceil(total / take),
-
-      limit: take,
-
-      data,
-    };
-  } catch (error) {
-    console.error(
-      "getdownloadedKundaliReport error:",
-      error,
-    );
-
-    throw new Error(
-      error.message ||
-        "Failed to fetch Kundali report bookings",
-    );
-  }
-},
-
-   getAdminPujaBookingReport: async (
-  _,
-  {
-    page = 1,
-    limit = 20,
-    paymentStatus,
-    bookingStatus,
-    query,
-    country,
-    state,
-    city,
-    platform,
-    startDate,
-    endDate,
-  },
-  context,
-) => {
-  try {
-    // ==========================================
-    // 1. SUPER_ADMIN ONLY
-    // ==========================================
-
-    if (
-      !context.user ||
-      context.user.role?.name !== "SUPER_ADMIN"
-    ) {
-      throw new Error(
-        "Only SUPER_ADMIN can view puja booking reports",
-      );
-    }
-
-    // ==========================================
-    // 2. PAGINATION
-    // ==========================================
-
-    const currentPage = Math.max(
-      1,
-      Number(page) || 1,
-    );
-
-    const take = Math.min(
-      Math.max(1, Number(limit) || 20),
-      100,
-    );
-
-    const skip = (currentPage - 1) * take;
-
-    // ==========================================
-    // 3. BOOKING FILTERS
-    // ==========================================
-
-    const where = {};
-
-    if (paymentStatus) {
-      where.paymentStatus = paymentStatus;
-    }
-
-    if (bookingStatus) {
-      where.bookingStatus = bookingStatus;
-    }
-
-    // ==========================================
-    // 4. SEARCH FILTER
-    // ==========================================
-
-    if (query?.trim()) {
-      const search = query.trim();
-
-      where.OR = [
-        {
-          id: {
-            contains: search,
-            mode: "insensitive",
-          },
-        },
-        {
-          mantraOptionName: {
-            contains: search,
-            mode: "insensitive",
-          },
-        },
-        {
-          user: {
-            name: {
-              contains: search,
-              mode: "insensitive",
-            },
-          },
-        },
-        {
-          user: {
-            mobile: {
-              contains: search,
-            },
-          },
-        },
-        {
-          puja: {
-            title: {
-              contains: search,
-              mode: "insensitive",
-            },
-          },
-        },
-      ];
-    }
-
-    // ==========================================
-    // 5. DATE FILTER
-    // Filter based on booking creation date
-    // ==========================================
-
-    if (startDate) {
-      const parsedStartDate = new Date(startDate);
-
-      if (Number.isNaN(parsedStartDate.getTime())) {
-        throw new Error("Invalid startDate");
-      }
-
-      where.createdAt = {
-        ...where.createdAt,
-        gte: parsedStartDate,
-      };
-    }
-
-    if (endDate) {
-      const parsedEndDate = new Date(endDate);
-
-      if (Number.isNaN(parsedEndDate.getTime())) {
-        throw new Error("Invalid endDate");
-      }
-
-      if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-        parsedEndDate.setUTCHours(23, 59, 59, 999);
-      }
-
-      where.createdAt = {
-        ...where.createdAt,
-        lte: parsedEndDate,
-      };
-    }
-
-    if (
-      where.createdAt?.gte &&
-      where.createdAt?.lte &&
-      where.createdAt.gte > where.createdAt.lte
-    ) {
-      throw new Error(
-        "startDate cannot be later than endDate",
-      );
-    }
-
-    // ==========================================
-    // 6. PAYMENT LOCATION FILTERS
-    // ==========================================
-
-    const paymentLogWhere = {
-      serviceType: "PUJA",
-      status: "SUCCESS",
-    };
-
-    if (country?.trim()) {
-      paymentLogWhere.country = {
-        equals: country.trim(),
-        mode: "insensitive",
-      };
-    }
-
-    if (state?.trim()) {
-      paymentLogWhere.state = {
-        equals: state.trim(),
-        mode: "insensitive",
-      };
-    }
-
-    if (city?.trim()) {
-      paymentLogWhere.city = {
-        equals: city.trim(),
-        mode: "insensitive",
-      };
-    }
-
-    if (platform?.trim()) {
-      paymentLogWhere.platform = {
-        equals: platform.trim(),
-        mode: "insensitive",
-      };
-    }
-
-    const hasLocationFilters = Boolean(
-      country?.trim() ||
-      state?.trim() ||
-      city?.trim() ||
-      platform?.trim(),
-    );
-
-    // ==========================================
-    // 7. FILTER BOOKINGS BY PAYMENT LOCATION
-    // ==========================================
-
-    if (hasLocationFilters) {
-      const matchingPaymentLogs =
-        await prisma.servicesBankPaymentLog.findMany({
-          where: paymentLogWhere,
-
-          select: {
-            bookingId: true,
-          },
-
-          distinct: ["bookingId"],
+            updatedAt:
+              booking.updatedAt.toISOString(),
+          };
         });
 
-      const matchingBookingIds = matchingPaymentLogs
-        .map((payment) => payment.bookingId)
-        .filter(Boolean);
+        // ==========================================
+        // 10. RETURN FINAL RESPONSE
+        // ==========================================
 
-      where.id = {
-        in: matchingBookingIds,
-      };
-    }
+        return {
+          success: true,
 
-    // ==========================================
-    // 8. FETCH BOOKINGS + TOTAL COUNT
-    // ==========================================
+          message:
+            "Kundali report bookings fetched successfully",
 
-    const [bookings, total] = await Promise.all([
-      prisma.pujaBooking.findMany({
-        where,
+          total,
 
-        skip,
-        take,
+          currentPage,
 
-        orderBy: [
-          {
-            createdAt: "desc",
-          },
-          {
-            id: "desc",
-          },
-        ],
+          totalPages: Math.ceil(total / take),
 
-        select: {
-          id: true,
+          limit: take,
 
-          userId: true,
+          data,
+        };
+      } catch (error) {
+        console.error(
+          "getdownloadedKundaliReport error:",
+          error,
+        );
 
-          pujaId: true,
+        throw new Error(
+          error.message ||
+          "Failed to fetch Kundali report bookings",
+        );
+      }
+    },
 
-          mantraOptionId: true,
+    getAdminPujaBookingReport: async (
+      _,
+      {
+        page = 1,
+        limit = 20,
+        paymentStatus,
+        bookingStatus,
+        query,
+        country,
+        state,
+        city,
+        platform,
+        startDate,
+        endDate,
+      },
+      context,
+    ) => {
+      try {
+        // ==========================================
+        // 1. SUPER_ADMIN ONLY
+        // ==========================================
 
-          mantraOptionName: true,
+        if (
+          !context.user ||
+          context.user.role?.name !== "SUPER_ADMIN"
+        ) {
+          throw new Error(
+            "Only SUPER_ADMIN can view puja booking reports",
+          );
+        }
 
-          quantity: true,
+        // ==========================================
+        // 2. PAGINATION
+        // ==========================================
 
-          unitPrice: true,
+        const currentPage = Math.max(
+          1,
+          Number(page) || 1,
+        );
 
-          totalAmount: true,
+        const take = Math.min(
+          Math.max(1, Number(limit) || 20),
+          100,
+        );
 
-          paymentStatus: true,
+        const skip = (currentPage - 1) * take;
 
-          bookingStatus: true,
+        // ==========================================
+        // 3. BOOKING FILTERS
+        // ==========================================
 
-          createdAt: true,
+        const where = {};
 
-          // ======================================
-          // USER INFORMATION
-          // ======================================
+        if (paymentStatus) {
+          where.paymentStatus = paymentStatus;
+        }
 
-          user: {
-            select: {
-              name: true,
-              mobile: true,
-            },
-          },
+        if (bookingStatus) {
+          where.bookingStatus = bookingStatus;
+        }
 
-          // ======================================
-          // PUJA INFORMATION
-          // ======================================
+        // ==========================================
+        // 4. SEARCH FILTER
+        // ==========================================
 
-          puja: {
-            select: {
-              title: true,
-            },
-          },
-        },
-      }),
+        if (query?.trim()) {
+          const search = query.trim();
 
-      prisma.pujaBooking.count({
-        where,
-      }),
-    ]);
-
-    // ==========================================
-    // 9. GET BOOKING IDS
-    // ==========================================
-
-    const bookingIds = bookings.map(
-      (booking) => booking.id,
-    );
-
-    // ==========================================
-    // 10. FETCH PAYMENT ORDERS AND BANK LOGS
-    //
-    // Fetch in batches to avoid querying the
-    // database separately for every booking.
-    // ==========================================
-
-    const [paymentOrders, paymentLogs] =
-      await Promise.all([
-        prisma.pujaPaymentOrder.findMany({
-          where: {
-            bookingId: {
-              in: bookingIds,
-            },
-          },
-
-          orderBy: [
+          where.OR = [
             {
-              createdAt: "desc",
+              id: {
+                contains: search,
+                mode: "insensitive",
+              },
             },
             {
-              id: "desc",
+              mantraOptionName: {
+                contains: search,
+                mode: "insensitive",
+              },
             },
-          ],
+            {
+              user: {
+                name: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            },
+            {
+              user: {
+                mobile: {
+                  contains: search,
+                },
+              },
+            },
+            {
+              puja: {
+                title: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+            },
+          ];
+        }
 
-          select: {
-            id: true,
+        // ==========================================
+        // 5. DATE FILTER
+        // Filter based on booking creation date
+        // ==========================================
 
-            userId: true,
+        if (startDate) {
+          const parsedStartDate = new Date(startDate);
 
-            bookingId: true,
+          if (Number.isNaN(parsedStartDate.getTime())) {
+            throw new Error("Invalid startDate");
+          }
 
-            totalAmount: true,
+          where.createdAt = {
+            ...where.createdAt,
+            gte: parsedStartDate,
+          };
+        }
 
-            payableAmount: true,
+        if (endDate) {
+          const parsedEndDate = new Date(endDate);
 
-            discount: true,
+          if (Number.isNaN(parsedEndDate.getTime())) {
+            throw new Error("Invalid endDate");
+          }
 
-            cashback: true,
+          if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+            parsedEndDate.setUTCHours(23, 59, 59, 999);
+          }
 
-            couponId: true,
+          where.createdAt = {
+            ...where.createdAt,
+            lte: parsedEndDate,
+          };
+        }
 
-            status: true,
+        if (
+          where.createdAt?.gte &&
+          where.createdAt?.lte &&
+          where.createdAt.gte > where.createdAt.lte
+        ) {
+          throw new Error(
+            "startDate cannot be later than endDate",
+          );
+        }
 
-            razorpayOrderId: true,
+        // ==========================================
+        // 6. PAYMENT LOCATION FILTERS
+        // ==========================================
 
-            createdAt: true,
+        const paymentLogWhere = {
+          serviceType: "PUJA",
+          status: "SUCCESS",
+        };
 
-            // ==================================
-            // COUPON INFORMATION
-            // ==================================
+        if (country?.trim()) {
+          paymentLogWhere.country = {
+            equals: country.trim(),
+            mode: "insensitive",
+          };
+        }
 
-            coupon: {
+        if (state?.trim()) {
+          paymentLogWhere.state = {
+            equals: state.trim(),
+            mode: "insensitive",
+          };
+        }
+
+        if (city?.trim()) {
+          paymentLogWhere.city = {
+            equals: city.trim(),
+            mode: "insensitive",
+          };
+        }
+
+        if (platform?.trim()) {
+          paymentLogWhere.platform = {
+            equals: platform.trim(),
+            mode: "insensitive",
+          };
+        }
+
+        const hasLocationFilters = Boolean(
+          country?.trim() ||
+          state?.trim() ||
+          city?.trim() ||
+          platform?.trim(),
+        );
+
+        // ==========================================
+        // 7. FILTER BOOKINGS BY PAYMENT LOCATION
+        // ==========================================
+
+        if (hasLocationFilters) {
+          const matchingPaymentLogs =
+            await prisma.servicesBankPaymentLog.findMany({
+              where: paymentLogWhere,
+
+              select: {
+                bookingId: true,
+              },
+
+              distinct: ["bookingId"],
+            });
+
+          const matchingBookingIds = matchingPaymentLogs
+            .map((payment) => payment.bookingId)
+            .filter(Boolean);
+
+          where.id = {
+            in: matchingBookingIds,
+          };
+        }
+
+        // ==========================================
+        // 8. FETCH BOOKINGS + TOTAL COUNT
+        // ==========================================
+
+        const [bookings, total] = await Promise.all([
+          prisma.pujaBooking.findMany({
+            where,
+
+            skip,
+            take,
+
+            orderBy: [
+              {
+                createdAt: "desc",
+              },
+              {
+                id: "desc",
+              },
+            ],
+
+            select: {
+              id: true,
+
+              userId: true,
+
+              pujaId: true,
+
+              mantraOptionId: true,
+
+              mantraOptionName: true,
+
+              quantity: true,
+
+              unitPrice: true,
+
+              totalAmount: true,
+
+              paymentStatus: true,
+
+              bookingStatus: true,
+
+              createdAt: true,
+
+              // ======================================
+              // USER INFORMATION
+              // ======================================
+
+              user: {
+                select: {
+                  name: true,
+                  mobile: true,
+                },
+              },
+
+              // ======================================
+              // PUJA INFORMATION
+              // ======================================
+
+              puja: {
+                select: {
+                  title: true,
+                },
+              },
+            },
+          }),
+
+          prisma.pujaBooking.count({
+            where,
+          }),
+        ]);
+
+        // ==========================================
+        // 9. GET BOOKING IDS
+        // ==========================================
+
+        const bookingIds = bookings.map(
+          (booking) => booking.id,
+        );
+
+        // ==========================================
+        // 10. FETCH PAYMENT ORDERS AND BANK LOGS
+        //
+        // Fetch in batches to avoid querying the
+        // database separately for every booking.
+        // ==========================================
+
+        const [paymentOrders, paymentLogs] =
+          await Promise.all([
+            prisma.pujaPaymentOrder.findMany({
+              where: {
+                bookingId: {
+                  in: bookingIds,
+                },
+              },
+
+              orderBy: [
+                {
+                  createdAt: "desc",
+                },
+                {
+                  id: "desc",
+                },
+              ],
+
               select: {
                 id: true,
 
-                code: true,
+                userId: true,
 
-                type: true,
+                bookingId: true,
+
+                totalAmount: true,
+
+                payableAmount: true,
+
+                discount: true,
+
+                cashback: true,
+
+                couponId: true,
+
+                status: true,
+
+                razorpayOrderId: true,
+
+                createdAt: true,
+
+                // ==================================
+                // COUPON INFORMATION
+                // ==================================
+
+                coupon: {
+                  select: {
+                    id: true,
+
+                    code: true,
+
+                    type: true,
+                  },
+                },
               },
-            },
-          },
-        }),
+            }),
 
-        prisma.servicesBankPaymentLog.findMany({
-          where: {
-            ...paymentLogWhere,
+            prisma.servicesBankPaymentLog.findMany({
+              where: {
+                ...paymentLogWhere,
 
-            bookingId: {
-              in: bookingIds,
-            },
-          },
+                bookingId: {
+                  in: bookingIds,
+                },
+              },
 
-          orderBy: [
-            {
-              createdAt: "desc",
-            },
-            {
-              id: "desc",
-            },
-          ],
-        }),
-      ]);
+              orderBy: [
+                {
+                  createdAt: "desc",
+                },
+                {
+                  id: "desc",
+                },
+              ],
+            }),
+          ]);
 
-    // ==========================================
-    // 11. CREATE PAYMENT ORDER MAP
-    //
-    // Prefer PAID payment order over newer
-    // pending or failed payment attempts.
-    // ==========================================
+        // ==========================================
+        // 11. CREATE PAYMENT ORDER MAP
+        //
+        // Prefer PAID payment order over newer
+        // pending or failed payment attempts.
+        // ==========================================
 
-    const paymentOrderMap = new Map();
+        const paymentOrderMap = new Map();
 
-    for (const order of paymentOrders) {
-      const existingOrder = paymentOrderMap.get(
-        order.bookingId,
-      );
+        for (const order of paymentOrders) {
+          const existingOrder = paymentOrderMap.get(
+            order.bookingId,
+          );
 
-      if (!existingOrder) {
-        paymentOrderMap.set(
-          order.bookingId,
-          order,
+          if (!existingOrder) {
+            paymentOrderMap.set(
+              order.bookingId,
+              order,
+            );
+
+            continue;
+          }
+
+          if (
+            existingOrder.status !== "PAID" &&
+            order.status === "PAID"
+          ) {
+            paymentOrderMap.set(
+              order.bookingId,
+              order,
+            );
+          }
+        }
+
+        // ==========================================
+        // 12. CREATE PAYMENT LOG MAP
+        // ==========================================
+
+        const paymentLogMap = new Map();
+
+        for (const payment of paymentLogs) {
+          if (!paymentLogMap.has(payment.bookingId)) {
+            paymentLogMap.set(
+              payment.bookingId,
+              payment,
+            );
+          }
+        }
+
+        // Match the successful bank payment with its
+        // corresponding payment order.
+
+        const orderByRazorpayId = new Map(
+          paymentOrders
+            .filter((order) => order.razorpayOrderId)
+            .map((order) => [
+              order.razorpayOrderId,
+              order,
+            ]),
         );
 
-        continue;
-      }
+        // ==========================================
+        // 13. FORMAT RESPONSE
+        // ==========================================
 
-      if (
-        existingOrder.status !== "PAID" &&
-        order.status === "PAID"
-      ) {
-        paymentOrderMap.set(
-          order.bookingId,
-          order,
-        );
-      }
-    }
+        const data = bookings.map((booking) => {
+          const paymentLog =
+            paymentLogMap.get(booking.id) ?? null;
 
-    // ==========================================
-    // 12. CREATE PAYMENT LOG MAP
-    // ==========================================
+          const matchedOrder =
+            paymentLog?.razorpayOrderId
+              ? orderByRazorpayId.get(
+                paymentLog.razorpayOrderId,
+              )
+              : null;
 
-    const paymentLogMap = new Map();
+          const paymentOrder =
+            matchedOrder?.bookingId === booking.id
+              ? matchedOrder
+              : paymentOrderMap.get(booking.id) ?? null;
 
-    for (const payment of paymentLogs) {
-      if (!paymentLogMap.has(payment.bookingId)) {
-        paymentLogMap.set(
-          payment.bookingId,
-          payment,
-        );
-      }
-    }
+          // ========================================
+          // ORIGINAL AMOUNT
+          // ========================================
 
-    // Match the successful bank payment with its
-    // corresponding payment order.
-
-    const orderByRazorpayId = new Map(
-      paymentOrders
-        .filter((order) => order.razorpayOrderId)
-        .map((order) => [
-          order.razorpayOrderId,
-          order,
-        ]),
-    );
-
-    // ==========================================
-    // 13. FORMAT RESPONSE
-    // ==========================================
-
-    const data = bookings.map((booking) => {
-      const paymentLog =
-        paymentLogMap.get(booking.id) ?? null;
-
-      const matchedOrder =
-        paymentLog?.razorpayOrderId
-          ? orderByRazorpayId.get(
-              paymentLog.razorpayOrderId,
-            )
-          : null;
-
-      const paymentOrder =
-        matchedOrder?.bookingId === booking.id
-          ? matchedOrder
-          : paymentOrderMap.get(booking.id) ?? null;
-
-      // ========================================
-      // ORIGINAL AMOUNT
-      // ========================================
-
-      const originalAmount = Number(
-        paymentOrder?.totalAmount ??
-          booking.totalAmount ??
-          0,
-      );
-
-      // ========================================
-      // COUPON INFORMATION
-      // ========================================
-
-      const couponId =
-        paymentLog?.couponId ??
-        paymentOrder?.couponId ??
-        null;
-
-      const couponName =
-        paymentOrder?.coupon?.code ?? null;
-
-      const couponType =
-        paymentOrder?.coupon?.type ?? null;
-
-      const isCouponApplied = Boolean(couponId);
-
-      // ========================================
-      // DISCOUNT AMOUNT
-      // ========================================
-
-      const discountAmount = Number(
-        paymentLog?.discount ??
-          paymentOrder?.discount ??
-          0,
-      );
-
-      // ========================================
-      // CASHBACK AMOUNT
-      // ========================================
-
-      const cashbackAmount = Number(
-        paymentLog?.cashback ??
-          paymentOrder?.cashback ??
-          0,
-      );
-
-      // ========================================
-      // PAYABLE AMOUNT
-      // ========================================
-
-      const payableAmount = Number(
-        paymentOrder?.payableAmount ??
-          paymentLog?.amount ??
-          Math.max(
+          const originalAmount = Number(
+            paymentOrder?.totalAmount ??
+            booking.totalAmount ??
             0,
-            originalAmount - discountAmount,
-          ),
-      );
+          );
 
-      // ========================================
-      // ACTUAL PAYMENT AMOUNT
-      // ========================================
+          // ========================================
+          // COUPON INFORMATION
+          // ========================================
 
-      const isPaid =
-        paymentLog?.status === "SUCCESS" ||
-        paymentOrder?.status === "PAID";
+          const couponId =
+            paymentLog?.couponId ??
+            paymentOrder?.couponId ??
+            null;
 
-      const finalPaidAmount = isPaid
-        ? Number(
-            paymentLog?.totalAmount ??
+          const couponName =
+            paymentOrder?.coupon?.code ?? null;
+
+          const couponType =
+            paymentOrder?.coupon?.type ?? null;
+
+          const isCouponApplied = Boolean(couponId);
+
+          // ========================================
+          // DISCOUNT AMOUNT
+          // ========================================
+
+          const discountAmount = Number(
+            paymentLog?.discount ??
+            paymentOrder?.discount ??
+            0,
+          );
+
+          // ========================================
+          // CASHBACK AMOUNT
+          // ========================================
+
+          const cashbackAmount = Number(
+            paymentLog?.cashback ??
+            paymentOrder?.cashback ??
+            0,
+          );
+
+          // ========================================
+          // PAYABLE AMOUNT
+          // ========================================
+
+          const payableAmount = Number(
+            paymentOrder?.payableAmount ??
+            paymentLog?.amount ??
+            Math.max(
+              0,
+              originalAmount - discountAmount,
+            ),
+          );
+
+          // ========================================
+          // ACTUAL PAYMENT AMOUNT
+          // ========================================
+
+          const isPaid =
+            paymentLog?.status === "SUCCESS" ||
+            paymentOrder?.status === "PAID";
+
+          const finalPaidAmount = isPaid
+            ? Number(
+              paymentLog?.totalAmount ??
               paymentLog?.amount ??
               payableAmount,
-          )
-        : 0;
+            )
+            : 0;
 
-      // ========================================
-      // RETURN RESPONSE
-      // ========================================
+          // ========================================
+          // RETURN RESPONSE
+          // ========================================
 
-      return {
-        id: booking.id,
+          return {
+            id: booking.id,
 
-        // ======================================
-        // USER INFORMATION
-        // ======================================
+            // ======================================
+            // USER INFORMATION
+            // ======================================
 
-        userId: booking.userId,
+            userId: booking.userId,
 
-        userName:
-          booking.user?.name ?? null,
+            userName:
+              booking.user?.name ?? null,
 
-        userMobile:
-          booking.user?.mobile ?? null,
+            userMobile:
+              booking.user?.mobile ?? null,
 
-        // ======================================
-        // PUJA INFORMATION
-        // ======================================
+            // ======================================
+            // PUJA INFORMATION
+            // ======================================
 
-        pujaId: booking.pujaId,
+            pujaId: booking.pujaId,
 
-        pujaName:
-          booking.puja?.title ?? null,
+            pujaName:
+              booking.puja?.title ?? null,
 
-        mantraOptionId:
-          booking.mantraOptionId,
+            mantraOptionId:
+              booking.mantraOptionId,
 
-        mantraOptionName:
-          booking.mantraOptionName,
+            mantraOptionName:
+              booking.mantraOptionName,
 
-        quantity: booking.quantity,
+            quantity: booking.quantity,
 
-        unitPrice: Number(
-          booking.unitPrice ?? 0,
-        ),
+            unitPrice: Number(
+              booking.unitPrice ?? 0,
+            ),
 
-        // ======================================
-        // AMOUNT INFORMATION
-        // ======================================
+            // ======================================
+            // AMOUNT INFORMATION
+            // ======================================
 
-        totalAmount: Number(
-          booking.totalAmount ?? 0,
-        ),
+            totalAmount: Number(
+              booking.totalAmount ?? 0,
+            ),
 
-        originalAmount,
+            originalAmount,
 
-        payableAmount,
+            payableAmount,
 
-        discountAmount,
+            discountAmount,
 
-        cashbackAmount,
+            cashbackAmount,
 
-        paymentAmount: finalPaidAmount,
+            paymentAmount: finalPaidAmount,
 
-        finalPaidAmount,
+            finalPaidAmount,
 
-        // ======================================
-        // COUPON INFORMATION
-        // ======================================
+            // ======================================
+            // COUPON INFORMATION
+            // ======================================
 
-        couponId,
+            couponId,
 
-        couponName,
+            couponName,
 
-        couponType,
+            couponType,
 
-        isCouponApplied,
+            isCouponApplied,
 
-        // ======================================
-        // PAYMENT INFORMATION
-        // ======================================
+            // ======================================
+            // PAYMENT INFORMATION
+            // ======================================
 
-        paymentOrderId:
-          paymentOrder?.id ?? null,
+            paymentOrderId:
+              paymentOrder?.id ?? null,
 
-        paymentStatus:
-          booking.paymentStatus,
+            paymentStatus:
+              booking.paymentStatus,
 
-        paymentOrderStatus:
-          paymentOrder?.status ?? null,
+            paymentOrderStatus:
+              paymentOrder?.status ?? null,
 
-        bookingStatus:
-          booking.bookingStatus,
+            bookingStatus:
+              booking.bookingStatus,
 
-        invoiceNo:
-          paymentLog?.invoiceNo ?? null,
+            invoiceNo:
+              paymentLog?.invoiceNo ?? null,
 
-        razorpayOrderId:
-          paymentLog?.razorpayOrderId ??
-          paymentOrder?.razorpayOrderId ??
-          null,
+            razorpayOrderId:
+              paymentLog?.razorpayOrderId ??
+              paymentOrder?.razorpayOrderId ??
+              null,
 
-        razorpayPaymentId:
-          paymentLog?.razorpayPaymentId ??
-          null,
+            razorpayPaymentId:
+              paymentLog?.razorpayPaymentId ??
+              null,
 
-        provider:
-          paymentLog?.provider ?? null,
+            provider:
+              paymentLog?.provider ?? null,
 
-        // Successful bank log creation time
-        paidAt: isPaid
-          ? paymentLog?.createdAt?.toISOString() ??
-            null
-          : null,
+            // Successful bank log creation time
+            paidAt: isPaid
+              ? paymentLog?.createdAt?.toISOString() ??
+              null
+              : null,
 
-        // ======================================
-        // CUSTOMER ADDRESS
-        // ======================================
+            // ======================================
+            // CUSTOMER ADDRESS
+            // ======================================
 
-        country:
-          paymentLog?.country ?? null,
+            country:
+              paymentLog?.country ?? null,
 
-        state:
-          paymentLog?.state ?? null,
+            state:
+              paymentLog?.state ?? null,
 
-        city:
-          paymentLog?.city ?? null,
+            city:
+              paymentLog?.city ?? null,
 
-        // ======================================
-        // PAYMENT PLATFORM
-        // ======================================
+            // ======================================
+            // PAYMENT PLATFORM
+            // ======================================
 
-        platform:
-          paymentLog?.platform ?? null,
+            platform:
+              paymentLog?.platform ?? null,
 
-        // ======================================
-        // GST INFORMATION
-        // ======================================
+            // ======================================
+            // GST INFORMATION
+            // ======================================
 
-        taxableAmount:
-          paymentLog?.taxableAmount != null
-            ? Number(paymentLog.taxableAmount)
-            : null,
+            taxableAmount:
+              paymentLog?.taxableAmount != null
+                ? Number(paymentLog.taxableAmount)
+                : null,
 
-        gstRate:
-          paymentLog?.gstRate != null
-            ? Number(paymentLog.gstRate)
-            : null,
+            gstRate:
+              paymentLog?.gstRate != null
+                ? Number(paymentLog.gstRate)
+                : null,
 
-        cgst:
-          paymentLog?.cgst != null
-            ? Number(paymentLog.cgst)
-            : null,
+            cgst:
+              paymentLog?.cgst != null
+                ? Number(paymentLog.cgst)
+                : null,
 
-        sgst:
-          paymentLog?.sgst != null
-            ? Number(paymentLog.sgst)
-            : null,
+            sgst:
+              paymentLog?.sgst != null
+                ? Number(paymentLog.sgst)
+                : null,
 
-        igst:
-          paymentLog?.igst != null
-            ? Number(paymentLog.igst)
-            : null,
+            igst:
+              paymentLog?.igst != null
+                ? Number(paymentLog.igst)
+                : null,
 
-        totalTax:
-          paymentLog?.totalTax != null
-            ? Number(paymentLog.totalTax)
-            : null,
+            totalTax:
+              paymentLog?.totalTax != null
+                ? Number(paymentLog.totalTax)
+                : null,
 
-        // ======================================
-        // PAYMENT GATEWAY INFORMATION
-        // ======================================
+            // ======================================
+            // PAYMENT GATEWAY INFORMATION
+            // ======================================
 
-        pgCharge:
-          paymentLog?.pgCharge != null
-            ? Number(paymentLog.pgCharge)
-            : null,
+            pgCharge:
+              paymentLog?.pgCharge != null
+                ? Number(paymentLog.pgCharge)
+                : null,
 
-        pgTotal:
-          paymentLog?.pgTotal != null
-            ? Number(paymentLog.pgTotal)
-            : null,
+            pgTotal:
+              paymentLog?.pgTotal != null
+                ? Number(paymentLog.pgTotal)
+                : null,
 
-        receivableAmount:
-          paymentLog?.receivableAmount != null
-            ? Number(paymentLog.receivableAmount)
-            : null,
+            receivableAmount:
+              paymentLog?.receivableAmount != null
+                ? Number(paymentLog.receivableAmount)
+                : null,
 
-        // ======================================
-        // BOOKING DATE
-        // ======================================
+            // ======================================
+            // BOOKING DATE
+            // ======================================
 
-        bookingDate:
-          booking.createdAt?.toISOString() ??
-          null,
-      };
-    });
+            bookingDate:
+              booking.createdAt?.toISOString() ??
+              null,
+          };
+        });
 
-    // ==========================================
-    // 14. RETURN FINAL RESPONSE
-    // ==========================================
+        // ==========================================
+        // 14. RETURN FINAL RESPONSE
+        // ==========================================
 
-    return {
-      success: true,
+        return {
+          success: true,
 
-      total,
+          total,
 
-      currentPage,
+          currentPage,
 
-      totalPages: Math.ceil(total / take),
+          totalPages: Math.ceil(total / take),
 
-      limit: take,
+          limit: take,
 
-      data,
-    };
-  } catch (error) {
-    console.error(
-      "getAdminPujaBookingReport error:",
-      error,
-    );
+          data,
+        };
+      } catch (error) {
+        console.error(
+          "getAdminPujaBookingReport error:",
+          error,
+        );
 
-    throw new Error(
-      error.message ||
-        "Failed to fetch puja booking report",
-    );
-  }
-},
+        throw new Error(
+          error.message ||
+          "Failed to fetch puja booking report",
+        );
+      }
+    },
 
     getEndedLiveStreams: async (_, { page = 1, limit = 20 }) => {
       try {
@@ -8202,48 +8202,48 @@ getGiftHistory: async (
           // Gifts from the new Gift model.
           giftIds.length
             ? prisma.gift.findMany({
-                where: {
-                  id: {
-                    in: giftIds,
-                  },
+              where: {
+                id: {
+                  in: giftIds,
                 },
-                select: {
-                  id: true,
-                  name: true,
-                  image: true,
-                  amount: true,
-                },
-              })
+              },
+              select: {
+                id: true,
+                name: true,
+                image: true,
+                amount: true,
+              },
+            })
             : Promise.resolve([]),
 
           // Users who sent the gifts.
           senderIds.length
             ? prisma.user.findMany({
-                where: {
-                  id: {
-                    in: senderIds,
-                  },
+              where: {
+                id: {
+                  in: senderIds,
                 },
-                select: {
-                  id: true,
-                  name: true,
-                },
-              })
+              },
+              select: {
+                id: true,
+                name: true,
+              },
+            })
             : Promise.resolve([]),
 
           // Astrologers who received the gifts.
           astrologerIds.length
             ? prisma.astrologer.findMany({
-                where: {
-                  id: {
-                    in: astrologerIds,
-                  },
+              where: {
+                id: {
+                  in: astrologerIds,
                 },
-                select: {
-                  id: true,
-                  displayName: true,
-                },
-              })
+              },
+              select: {
+                id: true,
+                displayName: true,
+              },
+            })
             : Promise.resolve([]),
         ]);
 
@@ -9113,7 +9113,7 @@ getGiftHistory: async (
         },
       });
     },
-        getKundaliProducts: async () => {
+    getKundaliProducts: async () => {
       const [products, totalCount] = await Promise.all([
         prisma.kundaliProduct.findMany({
           orderBy: {
@@ -10695,38 +10695,38 @@ getGiftHistory: async (
             documents: {
               create: [
                 ...(data.documents?.aadhaar ||
-                application?.kycDetail?.aadhaarImage
+                  application?.kycDetail?.aadhaarImage
                   ? [
-                      {
-                        documentType: "AADHAAR",
-                        documentUrl:
-                          data.documents?.aadhaar ||
-                          application?.kycDetail?.aadhaarImage,
-                      },
-                    ]
+                    {
+                      documentType: "AADHAAR",
+                      documentUrl:
+                        data.documents?.aadhaar ||
+                        application?.kycDetail?.aadhaarImage,
+                    },
+                  ]
                   : []),
 
                 ...(data.documents?.panCard || application?.kycDetail?.panImage
                   ? [
-                      {
-                        documentType: "PAN",
-                        documentUrl:
-                          data.documents?.panCard ||
-                          application?.kycDetail?.panImage,
-                      },
-                    ]
+                    {
+                      documentType: "PAN",
+                      documentUrl:
+                        data.documents?.panCard ||
+                        application?.kycDetail?.panImage,
+                    },
+                  ]
                   : []),
 
                 ...(data.documents?.passbook ||
-                application?.kycDetail?.passbookImage
+                  application?.kycDetail?.passbookImage
                   ? [
-                      {
-                        documentType: "PASSBOOK",
-                        documentUrl:
-                          data.documents?.passbook ||
-                          application?.kycDetail?.passbookImage,
-                      },
-                    ]
+                    {
+                      documentType: "PASSBOOK",
+                      documentUrl:
+                        data.documents?.passbook ||
+                        application?.kycDetail?.passbookImage,
+                    },
+                  ]
                   : []),
               ],
             },
@@ -10734,66 +10734,66 @@ getGiftHistory: async (
             kycDetail:
               data.bankDetails || application?.kycDetail
                 ? {
-                    create: {
-                      accountHolderName:
-                        data.bankDetails?.accountHolderName ||
-                        application?.kycDetail?.accountHolderName ||
-                        "",
+                  create: {
+                    accountHolderName:
+                      data.bankDetails?.accountHolderName ||
+                      application?.kycDetail?.accountHolderName ||
+                      "",
 
-                      accountNumber:
-                        data.bankDetails?.accountNumber ||
-                        application?.kycDetail?.accountNumber ||
-                        "",
+                    accountNumber:
+                      data.bankDetails?.accountNumber ||
+                      application?.kycDetail?.accountNumber ||
+                      "",
 
-                      bankName:
-                        data.bankDetails?.bankName ||
-                        application?.kycDetail?.bankName ||
-                        "",
+                    bankName:
+                      data.bankDetails?.bankName ||
+                      application?.kycDetail?.bankName ||
+                      "",
 
-                      ifsc:
-                        data.bankDetails?.ifscCode ||
-                        application?.kycDetail?.ifsc ||
-                        "",
+                    ifsc:
+                      data.bankDetails?.ifscCode ||
+                      application?.kycDetail?.ifsc ||
+                      "",
 
-                      panNumber:
-                        data.bankDetails?.panCardNumber ||
-                        application?.kycDetail?.panNumber ||
-                        "",
+                    panNumber:
+                      data.bankDetails?.panCardNumber ||
+                      application?.kycDetail?.panNumber ||
+                      "",
 
-                      branchName:
-                        data.bankDetails?.branchName ||
-                        application?.kycDetail?.branchName ||
-                        "",
+                    branchName:
+                      data.bankDetails?.branchName ||
+                      application?.kycDetail?.branchName ||
+                      "",
 
-                      status:
-                        data.bankDetails?.status ||
-                        application?.kycDetail?.status ||
-                        "VERIFIED",
+                    status:
+                      data.bankDetails?.status ||
+                      application?.kycDetail?.status ||
+                      "VERIFIED",
 
-                      aadhaarImage:
-                        data.documents?.aadhaar ||
-                        application?.kycDetail?.aadhaarImage ||
-                        null,
+                    aadhaarImage:
+                      data.documents?.aadhaar ||
+                      application?.kycDetail?.aadhaarImage ||
+                      null,
 
-                      panImage:
-                        data.documents?.panCard ||
-                        application?.kycDetail?.panImage ||
-                        null,
+                    panImage:
+                      data.documents?.panCard ||
+                      application?.kycDetail?.panImage ||
+                      null,
 
-                      passbookImage:
-                        data.documents?.passbook ||
-                        application?.kycDetail?.passbookImage ||
-                        null,
+                    passbookImage:
+                      data.documents?.passbook ||
+                      application?.kycDetail?.passbookImage ||
+                      null,
 
-                      ...(data.applicationId && {
-                        application: {
-                          connect: {
-                            id: data.applicationId,
-                          },
+                    ...(data.applicationId && {
+                      application: {
+                        connect: {
+                          id: data.applicationId,
                         },
-                      }),
-                    },
-                  }
+                      },
+                    }),
+                  },
+                }
                 : undefined,
 
             // optional audit
@@ -10883,100 +10883,100 @@ getGiftHistory: async (
             // ADDRESS
             addresses: data.address
               ? {
-                  deleteMany: {},
+                deleteMany: {},
 
-                  create: {
-                    street: data.address.street,
-                    city: data.address.city,
-                    state: data.address.state,
-                    country: data.address.country,
-                    pincode: data.address.pincode,
-                  },
-                }
+                create: {
+                  street: data.address.street,
+                  city: data.address.city,
+                  state: data.address.state,
+                  country: data.address.country,
+                  pincode: data.address.pincode,
+                },
+              }
               : undefined,
 
             // KYC
             kycDetail:
               data.bankDetails || data.documents
                 ? {
-                    upsert: {
-                      create: {
-                        accountHolderName: data.bankDetails?.accountHolderName,
+                  upsert: {
+                    create: {
+                      accountHolderName: data.bankDetails?.accountHolderName,
 
-                        accountNumber: data.bankDetails?.accountNumber,
+                      accountNumber: data.bankDetails?.accountNumber,
 
-                        bankName: data.bankDetails?.bankName,
+                      bankName: data.bankDetails?.bankName,
 
-                        ifsc: data.bankDetails?.ifscCode,
+                      ifsc: data.bankDetails?.ifscCode,
 
-                        branchName: data.bankDetails?.branchName,
+                      branchName: data.bankDetails?.branchName,
 
-                        panNumber: data.bankDetails?.panCardNumber,
+                      panNumber: data.bankDetails?.panCardNumber,
 
-                        aadhaarImage: data.documents?.aadhaar,
+                      aadhaarImage: data.documents?.aadhaar,
 
-                        panImage: data.documents?.panCard,
+                      panImage: data.documents?.panCard,
 
-                        passbookImage: data.documents?.passbook,
-                      },
-
-                      update: {
-                        accountHolderName:
-                          data.bankDetails?.accountHolderName ??
-                          existing.kycDetail?.accountHolderName,
-
-                        accountNumber:
-                          data.bankDetails?.accountNumber ??
-                          existing.kycDetail?.accountNumber,
-
-                        bankName:
-                          data.bankDetails?.bankName ??
-                          existing.kycDetail?.bankName,
-
-                        ifsc:
-                          data.bankDetails?.ifscCode ??
-                          existing.kycDetail?.ifsc,
-
-                        branchName:
-                          data.bankDetails?.branchName ??
-                          existing.kycDetail?.branchName,
-
-                        panNumber:
-                          data.bankDetails?.panCardNumber ??
-                          existing.kycDetail?.panNumber,
-
-                        aadhaarImage:
-                          data.documents?.aadhaar ??
-                          existing.kycDetail?.aadhaarImage,
-
-                        panImage:
-                          data.documents?.panCard ??
-                          existing.kycDetail?.panImage,
-
-                        passbookImage:
-                          data.documents?.passbook ??
-                          existing.kycDetail?.passbookImage,
-                      },
+                      passbookImage: data.documents?.passbook,
                     },
-                  }
+
+                    update: {
+                      accountHolderName:
+                        data.bankDetails?.accountHolderName ??
+                        existing.kycDetail?.accountHolderName,
+
+                      accountNumber:
+                        data.bankDetails?.accountNumber ??
+                        existing.kycDetail?.accountNumber,
+
+                      bankName:
+                        data.bankDetails?.bankName ??
+                        existing.kycDetail?.bankName,
+
+                      ifsc:
+                        data.bankDetails?.ifscCode ??
+                        existing.kycDetail?.ifsc,
+
+                      branchName:
+                        data.bankDetails?.branchName ??
+                        existing.kycDetail?.branchName,
+
+                      panNumber:
+                        data.bankDetails?.panCardNumber ??
+                        existing.kycDetail?.panNumber,
+
+                      aadhaarImage:
+                        data.documents?.aadhaar ??
+                        existing.kycDetail?.aadhaarImage,
+
+                      panImage:
+                        data.documents?.panCard ??
+                        existing.kycDetail?.panImage,
+
+                      passbookImage:
+                        data.documents?.passbook ??
+                        existing.kycDetail?.passbookImage,
+                    },
+                  },
+                }
                 : undefined,
 
             pricing: data.pricing?.length
               ? {
-                  deleteMany: {},
+                deleteMany: {},
 
-                  create: data.pricing
-                    .filter((p) => p.isActive)
-                    .map((item) => ({
-                      type: item.type,
-                      price: Number(item.price),
-                      offerPrice: item.offerPrice
-                        ? Number(item.offerPrice)
-                        : null,
-                      commissionPercent: Number(item.commissionPercent) || 0,
-                      isActive: true,
-                    })),
-                }
+                create: data.pricing
+                  .filter((p) => p.isActive)
+                  .map((item) => ({
+                    type: item.type,
+                    price: Number(item.price),
+                    offerPrice: item.offerPrice
+                      ? Number(item.offerPrice)
+                      : null,
+                    commissionPercent: Number(item.commissionPercent) || 0,
+                    isActive: true,
+                  })),
+              }
               : undefined,
           },
 
@@ -14057,7 +14057,7 @@ getGiftHistory: async (
       }
     },
 
-     createKundaliProduct: async (_, args) => {
+    createKundaliProduct: async (_, args) => {
       const product = await prisma.kundaliProduct.create({
         data: {
           name: args.name,
@@ -14130,7 +14130,7 @@ getGiftHistory: async (
 
       return true;
     },
- 
+
   },
 
   Blog: {

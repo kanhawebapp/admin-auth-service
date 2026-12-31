@@ -2443,97 +2443,81 @@ const typeDefs = gql`
   #---------GET BOOKED SERVICE-----------
 
   type AdminPujaBookingReport {
-    id: ID!
+  id: ID!
 
-    # User information
+  # User information
+  userId: ID!
+  userName: String
+  userMobile: String
 
-    userId: ID!
-    userName: String
-    userMobile: String
+  # Puja information
+  pujaId: ID!
+  pujaName: String
 
-    # Puja information
+  mantraOptionId: ID
+  mantraOptionName: String
 
-    pujaId: ID!
-    pujaName: String
+  quantity: Int!
+  unitPrice: Float!
 
-    mantraOptionId: ID
-    mantraOptionName: String
+  # Amount information
+  totalAmount: Float!
+  originalAmount: Float!
+  payableAmount: Float!
+  discountAmount: Float!
+  cashbackAmount: Float!
+  paymentAmount: Float!
+  finalPaidAmount: Float!
 
-    quantity: Int!
-    unitPrice: Float!
+  # Coupon information
+  couponId: ID
+  couponName: String
+  couponType: String
+  isCouponApplied: Boolean!
 
-    # Amount information
+  # Payment information
+  paymentOrderId: ID
+  paymentStatus: PaymentStatus!
+  paymentOrderStatus: PaymentOrderStatus
+  bookingStatus: BookingStatus!
 
-    totalAmount: Float!
-    originalAmount: Float!
-    payableAmount: Float!
-    discountAmount: Float!
-    cashbackAmount: Float!
-    paymentAmount: Float!
-    finalPaidAmount: Float!
+  invoiceNo: String
+  razorpayOrderId: String
+  razorpayPaymentId: String
+  provider: String
+  paidAt: String
 
-    # Coupon information
+  # Customer address
+  country: String
+  state: String
+  city: String
+  platform: String
 
-    couponId: ID
-    couponName: String
-    couponType: String
-    isCouponApplied: Boolean!
+  # GST information
+  taxableAmount: Float
+  gstRate: Float
+  cgst: Float
+  sgst: Float
+  igst: Float
+  totalTax: Float
 
-    # Payment information
+  # Payment gateway information
+  pgCharge: Float
+  pgTotal: Float
+  receivableAmount: Float
 
-    paymentOrderId: ID
+  # Booking date
+  bookingDate: String
+}
 
-    paymentStatus: PaymentStatus!
-    paymentOrderStatus: PaymentOrderStatus
-    bookingStatus: BookingStatus!
-
-    invoiceNo: String
-
-    razorpayOrderId: String
-    razorpayPaymentId: String
-
-    provider: String
-
-    paidAt: String
-
-    # Customer address
-
-    country: String
-    state: String
-    city: String
-
-    # Platform
-
-    platform: String
-
-    # GST information
-
-    taxableAmount: Float
-    gstRate: Float
-    cgst: Float
-    sgst: Float
-    igst: Float
-    totalTax: Float
-
-    # Payment gateway information
-
-    pgCharge: Float
-    pgTotal: Float
-    receivableAmount: Float
-
-    # Booking date
-
-    bookingDate: String
-  }
-
-  type AdminPujaBookingReportResponse {
-    success: Boolean!
-    total: Int!
-    currentPage: Int!
-    totalPages: Int!
-    limit: Int!
-    data: [AdminPujaBookingReport!]!
-  }
+type AdminPujaBookingReportResponse {
+  success: Boolean!
+  total: Int!
+  currentPage: Int!
+  totalPages: Int!
+  limit: Int!
+  data: [AdminPujaBookingReport!]!
+}
   type AdminPujaBookingReportItem {
     id: ID!
     userId: String!
