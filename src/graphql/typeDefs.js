@@ -3115,13 +3115,14 @@ type AdminPujaBookingReportResponse {
     limit: Int!
     data: [AdminDownloadedKundaliReport!]!
   }
-  type AdminServiceBookingReportResponse {
-    success: Boolean!
-    total: Int!
-    currentPage: Int!
-    totalPages: Int!
-    limit: Int!
-    data: [AdminServiceBookingReport!]!
+type AdminServiceBookingReportResponse {
+  success: Boolean!
+  total: Int!
+  currentPage: Int!
+  totalPages: Int!
+  limit: Int!
+  data: [AdminServiceBookingReportItem!]!
+}
   type Query {
     getLanguages: [Language!]!
     getHealingEnquiries(
