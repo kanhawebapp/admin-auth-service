@@ -918,24 +918,24 @@ const typeDefs = gql`
     ORIGINAL
   }
 
-type PricingConfig {
-  id: ID!
+  type PricingConfig {
+    id: ID!
 
-  isGlobalOfferEnabled: Boolean
-  globalChatPrice: Int
-  globalCallPrice: Int
-  globalTime: Int
+    isGlobalOfferEnabled: Boolean
+    globalChatPrice: Int
+    globalCallPrice: Int
+    globalTime: Int
 
-  isFirstOfferEnabled: Boolean
-  firstChatPrice: Int
-  firstCallPrice: Int
-  firstTime: Int
+    isFirstOfferEnabled: Boolean
+    firstChatPrice: Int
+    firstCallPrice: Int
+    firstTime: Int
 
-  isSecondOfferEnabled: Boolean
-  secondChatPrice: Int
-  secondCallPrice: Int
-  secondTime: Int
-}
+    isSecondOfferEnabled: Boolean
+    secondChatPrice: Int
+    secondCallPrice: Int
+    secondTime: Int
+  }
 
   type UserOfferUsage {
     userId: String!
@@ -2174,29 +2174,29 @@ type PricingConfig {
 
     createdAt: String!
   }
-type AstrologerGiftHistoryResponse {
-  totalCount: Int
-  currentPage: Int
-  totalPages: Int
-  data: [AstrologerGift]
-}
-type AstrologerGift {
-  id: ID
+  type AstrologerGiftHistoryResponse {
+    totalCount: Int
+    currentPage: Int
+    totalPages: Int
+    data: [AstrologerGift]
+  }
+  type AstrologerGift {
+    id: ID
 
-  userId: String
-  userName: String
-  userMobile: String
+    userId: String
+    userName: String
+    userMobile: String
 
-  astrologerId: String
-  astrologerName: String
+    astrologerId: String
+    astrologerName: String
 
-  giftId: String
-  giftName: String
-  giftImage: String
+    giftId: String
+    giftName: String
+    giftImage: String
 
-  giftPrice: Float
-  createdAt: String
-}
+    giftPrice: Float
+    createdAt: String
+  }
   type AstrologerFollowerResponse {
     data: [AstrologerFollower!]!
     totalCount: Int!
@@ -2708,79 +2708,79 @@ type AstrologerGift {
   }
   #--------END LIVE STREAMING---------
 
- # =====================================================
-# GIFT HISTORY REPORT ITEM
-# =====================================================
+  # =====================================================
+  # GIFT HISTORY REPORT ITEM
+  # =====================================================
 
-type GiftHistoryReportItem {
-  id: ID!
+  type GiftHistoryReportItem {
+    id: ID!
 
-  # User details
-  userId: ID!
-  userName: String
-  userMobile: String
-  userCountryCode: String
+    # User details
+    userId: ID!
+    userName: String
+    userMobile: String
+    userCountryCode: String
 
-  # Astrologer details
-  astrologerId: ID!
-  astrologerName: String
-  astrologerDisplayName: String
-  astrologerMobile: String
+    # Astrologer details
+    astrologerId: ID!
+    astrologerName: String
+    astrologerDisplayName: String
+    astrologerMobile: String
 
-  # Gift details
-  giftId: ID!
-  giftName: String!
-  giftImage: String
-  giftPrice: Float!
+    # Gift details
+    giftId: ID!
+    giftName: String!
+    giftImage: String
+    giftPrice: Float!
 
-  # Commission details
-  astrologerCommissionPercent: Float
-  dhwaniCommissionPercent: Float
+    # Commission details
+    astrologerCommissionPercent: Float
+    dhwaniCommissionPercent: Float
 
-  astrologerCommissionAmount: Float
-  dhwaniCommissionAmount: Float
+    astrologerCommissionAmount: Float
+    dhwaniCommissionAmount: Float
 
-  commissionConfigured: Boolean!
+    commissionConfigured: Boolean!
 
-  # Transaction date
-  createdAt: String!
-}
+    # Transaction date
+    createdAt: String!
+  }
 
-# =====================================================
-# GIFT HISTORY FINANCIAL SUMMARY
-# =====================================================
+  # =====================================================
+  # GIFT HISTORY FINANCIAL SUMMARY
+  # =====================================================
 
-type GiftHistoryFinancialSummary {
-  totalGiftAmount: Float!
+  type GiftHistoryFinancialSummary {
+    totalGiftAmount: Float!
 
-  totalAstrologerCommission: Float!
+    totalAstrologerCommission: Float!
 
-  totalDhwaniCommission: Float!
+    totalDhwaniCommission: Float!
 
-  configuredGiftCount: Int!
+    configuredGiftCount: Int!
 
-  unconfiguredGiftCount: Int!
+    unconfiguredGiftCount: Int!
 
-  unconfiguredGiftAmount: Float!
+    unconfiguredGiftAmount: Float!
 
-  isCommissionSummaryComplete: Boolean!
-}
+    isCommissionSummaryComplete: Boolean!
+  }
 
-# =====================================================
-# GIFT HISTORY RESPONSE
-# =====================================================
+  # =====================================================
+  # GIFT HISTORY RESPONSE
+  # =====================================================
 
-type GiftHistoryRes {
-  totalCount: Int!
+  type GiftHistoryRes {
+    totalCount: Int!
 
-  currentPage: Int!
+    currentPage: Int!
 
-  totalPages: Int!
+    totalPages: Int!
 
-  financialSummary: GiftHistoryFinancialSummary!
+    financialSummary: GiftHistoryFinancialSummary!
 
-  data: [GiftHistoryReportItem!]!
-}
+    data: [GiftHistoryReportItem!]!
+  }
 
   # ==========================================
   # Service Bank Payment Log
@@ -2990,26 +2990,116 @@ type GiftHistoryRes {
     sortOrder: Int
   }
 
+  type KundaliProduct {
+    id: ID!
+    name: String!
+    code: String!
+    category: String!
+    description: String
+    image: String
+    price: Float!
+    isActive: Boolean!
+    createdAt: String!
+    updatedAt: String!
+  }
 
-type KundaliProduct {
-  id: ID!
-  name: String!
-  code: String!
-  category: String!
-  description: String
-  image: String
-  price: Float!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
+  type KundaliProductResponse {
+    data: [KundaliProduct!]!
+    totalCount: Int!
+  }
 
-type KundaliProductResponse {
-  data: [KundaliProduct!]!
-  totalCount: Int!
-}
+  enum KundaliReportStatus {
+    PENDING
+    GENERATING
+    READY
+    FAILED
+  }
 
+  type AdminDownloadedKundaliReport {
+    id: ID!
+    userId: ID!
+    paymentOrderId: ID
+    kundaliProductId: ID!
 
+    # User information
+
+    userName: String
+    userMobile: String
+
+    # Product information
+
+    productName: String
+    productCode: String
+    productImage: String
+    category: String
+    reportYear: Int
+    language: String
+
+    # Payment information
+
+    amount: Float!
+    originalAmount: Float!
+    payableAmount: Float!
+    paymentAmount: Float!
+    finalPaidAmount: Float!
+    discountAmount: Float!
+    cashbackAmount: Float!
+
+    currency: String
+
+    paymentStatus: PaymentStatus!
+    paymentOrderStatus: PaymentOrderStatus
+
+    paidAt: String
+
+    # Coupon information
+
+    couponId: ID
+    couponName: String
+    couponType: String
+    isCouponApplied: Boolean!
+    isCouponRedeemed: Boolean!
+
+    # Customer location
+
+    country: String
+    state: String
+    city: String
+    platform: String
+
+    # Razorpay information
+
+    razorpayOrderId: String
+    razorpayPaymentId: String
+
+    # Report information
+
+    reportStatus: KundaliReportStatus!
+    generatedAt: String
+    generationError: String
+
+    # Download information
+
+    downloadCount: Int!
+    isDownloaded: Boolean!
+    lastDownloadedAt: String
+
+    # Timestamps
+
+    bookingDate: String!
+    createdAt: String!
+    updatedAt: String!
+  }
+
+  type AdminDownloadedKundaliReportResponse {
+    success: Boolean!
+    message: String!
+    total: Int!
+    currentPage: Int!
+    totalPages: Int!
+    limit: Int!
+    data: [AdminDownloadedKundaliReport!]!
+  }
 
   type Query {
     getLanguages: [Language!]!
@@ -3053,15 +3143,15 @@ type KundaliProductResponse {
     getCallRecording(sessionId: ID!): CallRecording
     getSessionRemedies(sessionId: String!): [SessionRemedy!]!
     getGiftHistory(
-  page: Int = 1
-  limit: Int = 20
-  search: String
-  userId: ID
-  astrologerId: ID
-  giftId: ID
-  startDate: String
-  endDate: String
-): GiftHistoryRes!
+      page: Int = 1
+      limit: Int = 20
+      search: String
+      userId: ID
+      astrologerId: ID
+      giftId: ID
+      startDate: String
+      endDate: String
+    ): GiftHistoryRes!
     freeServices: [FreeService!]!
     getAppVersions: [AppVersion!]!
     getLatestAppVersion(platform: PlatformType!): AppVersion
@@ -3074,7 +3164,7 @@ type KundaliProductResponse {
     #pricing config #
     getOfferAnalytics: OfferAnalytics
 
-   getPricingConfig: PricingConfig
+    getPricingConfig: PricingConfig
     getAdminPreviewPrice: FinalPrice
     getFinalPrice(astrologerId: String!): FinalPrice
 
@@ -3331,7 +3421,7 @@ type KundaliProductResponse {
       searchInput: LiveInteractionHistorySearchInput
     ): LiveInteractionHistoryResponse!
 
-      getKundaliProducts: KundaliProductResponse!
+    getKundaliProducts: KundaliProductResponse!
   }
 
   type Mutation {
@@ -3530,24 +3620,23 @@ type KundaliProductResponse {
     ): AstrologerApplication
 
     # pricing config mutation #
-    
-updatePricingConfig(
-  isGlobalOfferEnabled: Boolean
-  globalChatPrice: Int
-  globalCallPrice: Int
-  globalTime: Int
 
-  isFirstOfferEnabled: Boolean
-  firstChatPrice: Int
-  firstCallPrice: Int
-  firstTime: Int
+    updatePricingConfig(
+      isGlobalOfferEnabled: Boolean
+      globalChatPrice: Int
+      globalCallPrice: Int
+      globalTime: Int
 
-  isSecondOfferEnabled: Boolean
-  secondChatPrice: Int
-  secondCallPrice: Int
-  secondTime: Int
-): PricingConfig
+      isFirstOfferEnabled: Boolean
+      firstChatPrice: Int
+      firstCallPrice: Int
+      firstTime: Int
 
+      isSecondOfferEnabled: Boolean
+      secondChatPrice: Int
+      secondCallPrice: Int
+      secondTime: Int
+    ): PricingConfig
 
     markOfferUsed(userId: String!): Boolean
 
@@ -3748,28 +3837,44 @@ updatePricingConfig(
 
     updateAstrologerRank(id: String!, rank: Int!): Astrologer!
 
-      createKundaliProduct(
-    name: String!
-    code: String!
-    category: String!
-    description: String
-    image: String
-    price: Float!
-    isActive: Boolean
-  ): KundaliProduct!
+    createKundaliProduct(
+      name: String!
+      code: String!
+      category: String!
+      description: String
+      image: String
+      price: Float!
+      isActive: Boolean
+    ): KundaliProduct!
 
-  updateKundaliProduct(
-    id: ID!
-    name: String
-    code: String
-    category: String
-    description: String
-    image: String
-    price: Float
-    isActive: Boolean
-  ): KundaliProduct!
+    updateKundaliProduct(
+      id: ID!
+      name: String
+      code: String
+      category: String
+      description: String
+      image: String
+      price: Float
+      isActive: Boolean
+    ): KundaliProduct!
 
-  deleteKundaliProduct(id: ID!): Boolean!
+    deleteKundaliProduct(id: ID!): Boolean!
+
+    getdownloadedKundaliReport(
+      page: Int
+      limit: Int
+      query: String
+      paymentStatus: PaymentStatus
+      reportStatus: KundaliReportStatus
+      productCode: String
+      country: String
+      state: String
+      city: String
+      platform: String
+      downloadedOnly: Boolean
+      startDate: String
+      endDate: String
+    ): AdminDownloadedKundaliReportResponse!
   }
 `;
 

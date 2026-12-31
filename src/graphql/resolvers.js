@@ -6384,6 +6384,697 @@ getGiftHistory: async (
         );
       }
     },
+    getdownloadedKundaliReport: async (
+  _,
+  {
+    page = 1,
+    limit = 20,
+    query,
+    paymentStatus,
+    reportStatus,
+    productCode,
+    country,
+    state,
+    city,
+    platform,
+    downloadedOnly = false,
+    startDate,
+    endDate,
+  },
+  context,
+) => {
+  try {
+    // ==========================================
+    // 1. SUPER_ADMIN ONLY
+    // ==========================================
+
+    if (
+      !context.user ||
+      context.user.role?.name !== "SUPER_ADMIN"
+    ) {
+      throw new Error(
+        "Only SUPER_ADMIN can view Kundali report bookings",
+      );
+    }
+
+    // ==========================================
+    // 2. PAGINATION
+    // ==========================================
+
+    const currentPage = Math.max(
+      1,
+      Number(page) || 1,
+    );
+
+    const take = Math.min(
+      Math.max(1, Number(limit) || 20),
+      100,
+    );
+
+    const skip = (currentPage - 1) * take;
+
+    // ==========================================
+    // 3. BUILD BOOKING FILTERS
+    // ==========================================
+
+    const where = {};
+
+    // Payment status filter
+    if (paymentStatus) {
+      where.paymentStatus = paymentStatus;
+    }
+
+    // Report status filter
+    if (reportStatus) {
+      where.reportStatus = reportStatus;
+    }
+
+    // Product code filter
+    if (productCode?.trim()) {
+      where.productCode = {
+        equals: productCode.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    // Only reports downloaded at least once
+    if (downloadedOnly) {
+      where.downloadCount = {
+        gt: 0,
+      };
+    }
+
+    // ==========================================
+    // 4. SEARCH FILTER
+    // ==========================================
+
+    if (query?.trim()) {
+      const search = query.trim();
+
+      where.OR = [
+        {
+          id: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          productName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          productCode: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          user: {
+            name: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+        {
+          user: {
+            mobile: {
+              contains: search,
+            },
+          },
+        },
+      ];
+    }
+
+    // ==========================================
+    // 5. PAYMENT LOCATION FILTERS
+    // ==========================================
+
+    const paymentWhere = {};
+
+    if (country?.trim()) {
+      paymentWhere.country = {
+        equals: country.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    if (state?.trim()) {
+      paymentWhere.state = {
+        equals: state.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    if (city?.trim()) {
+      paymentWhere.city = {
+        equals: city.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    if (platform?.trim()) {
+      paymentWhere.platform = {
+        equals: platform.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    // ==========================================
+    // 6. DATE FILTER
+    //
+    // Date filters apply to paidAt.
+    // ==========================================
+
+    if (startDate) {
+      const parsedStartDate = new Date(startDate);
+
+      if (Number.isNaN(parsedStartDate.getTime())) {
+        throw new Error("Invalid startDate");
+      }
+
+      paymentWhere.paidAt = {
+        ...paymentWhere.paidAt,
+        gte: parsedStartDate,
+      };
+    }
+
+    if (endDate) {
+      const parsedEndDate = new Date(endDate);
+
+      if (Number.isNaN(parsedEndDate.getTime())) {
+        throw new Error("Invalid endDate");
+      }
+
+      // Include complete end date
+      if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+        parsedEndDate.setUTCHours(23, 59, 59, 999);
+      }
+
+      paymentWhere.paidAt = {
+        ...paymentWhere.paidAt,
+        lte: parsedEndDate,
+      };
+    }
+
+    if (
+      paymentWhere.paidAt?.gte &&
+      paymentWhere.paidAt?.lte &&
+      paymentWhere.paidAt.gte > paymentWhere.paidAt.lte
+    ) {
+      throw new Error(
+        "startDate cannot be later than endDate",
+      );
+    }
+
+    // ==========================================
+    // 7. APPLY PAYMENT ORDER FILTER
+    // ==========================================
+
+    const hasPaymentFilters =
+      Object.keys(paymentWhere).length > 0;
+
+    if (hasPaymentFilters) {
+      where.paymentOrders = {
+        some: paymentWhere,
+      };
+    }
+
+    // ==========================================
+    // 8. FETCH BOOKINGS AND TOTAL COUNT
+    // ==========================================
+
+    const [bookings, total] = await Promise.all([
+      prisma.kundaliBooking.findMany({
+        where,
+
+        skip,
+        take,
+
+        orderBy: [
+          {
+            createdAt: "desc",
+          },
+          {
+            id: "desc",
+          },
+        ],
+
+        select: {
+          id: true,
+
+          userId: true,
+
+          kundaliProductId: true,
+
+          // ======================================
+          // KUNDALI PRODUCT SNAPSHOT
+          // ======================================
+
+          productName: true,
+
+          productCode: true,
+
+          reportYear: true,
+
+          language: true,
+
+          // ======================================
+          // BOOKING AMOUNT
+          // ======================================
+
+          amount: true,
+
+          // ======================================
+          // PAYMENT INFORMATION
+          // ======================================
+
+          paymentStatus: true,
+
+          paidAt: true,
+
+          // ======================================
+          // REPORT INFORMATION
+          // ======================================
+
+          reportStatus: true,
+
+          generatedAt: true,
+
+          generationError: true,
+
+          downloadCount: true,
+
+          lastDownloadedAt: true,
+
+          createdAt: true,
+
+          updatedAt: true,
+
+          // ======================================
+          // USER DETAILS
+          // ======================================
+
+          user: {
+            select: {
+              id: true,
+              name: true,
+              mobile: true,
+            },
+          },
+
+          // ======================================
+          // KUNDALI PRODUCT
+          // ======================================
+
+          kundaliProduct: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              category: true,
+              image: true,
+            },
+          },
+
+          // ======================================
+          // PAYMENT ORDERS
+          // ======================================
+
+          paymentOrders: {
+            where: paymentWhere,
+
+            orderBy: [
+              {
+                createdAt: "desc",
+              },
+              {
+                id: "desc",
+              },
+            ],
+
+            select: {
+              id: true,
+
+              totalAmount: true,
+
+              payableAmount: true,
+
+              discount: true,
+
+              cashback: true,
+
+              couponId: true,
+
+              status: true,
+
+              currency: true,
+
+              paidAt: true,
+
+              createdAt: true,
+
+              // ==================================
+              // RAZORPAY DETAILS
+              // ==================================
+
+              razorpayOrderId: true,
+
+              razorpayPaymentId: true,
+
+              // ==================================
+              // CUSTOMER LOCATION
+              // ==================================
+
+              country: true,
+
+              state: true,
+
+              city: true,
+
+              platform: true,
+
+              // ==================================
+              // COUPON DETAILS
+              // ==================================
+
+              coupon: {
+                select: {
+                  id: true,
+                  code: true,
+                  type: true,
+                },
+              },
+
+              // ==================================
+              // COUPON REDEMPTIONS
+              // ==================================
+
+              couponRedemptions: {
+                select: {
+                  discount: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+
+      prisma.kundaliBooking.count({
+        where,
+      }),
+    ]);
+
+    // ==========================================
+    // 9. FORMAT RESPONSE
+    // ==========================================
+
+    const data = bookings.map((booking) => {
+      // Prefer a successful payment order.
+      // Otherwise select the latest matching attempt.
+
+      const paymentOrder =
+        booking.paymentOrders.find(
+          (order) => order.status === "PAID",
+        ) ??
+        booking.paymentOrders[0] ??
+        null;
+
+      const isPaid =
+        paymentOrder?.status === "PAID";
+
+      // ========================================
+      // ORIGINAL AMOUNT
+      // ========================================
+
+      const originalAmount = Number(
+        paymentOrder?.totalAmount ??
+          booking.amount ??
+          0,
+      );
+
+      // ========================================
+      // COUPON INFORMATION
+      // ========================================
+
+      const couponId =
+        paymentOrder?.couponId ?? null;
+
+      const couponName =
+        paymentOrder?.coupon?.code ?? null;
+
+      const couponType =
+        paymentOrder?.coupon?.type ?? null;
+
+      const isCouponApplied = Boolean(couponId);
+
+      // ========================================
+      // DISCOUNT AMOUNT
+      // ========================================
+
+      const discountAmount = Number(
+        paymentOrder?.discount ?? 0,
+      );
+
+      // ========================================
+      // CASHBACK AMOUNT
+      // ========================================
+
+      const cashbackAmount = Number(
+        paymentOrder?.cashback ?? 0,
+      );
+
+      // ========================================
+      // PAYABLE AMOUNT
+      // ========================================
+
+      const payableAmount = Number(
+        paymentOrder?.payableAmount ??
+          booking.amount ??
+          0,
+      );
+
+      // ========================================
+      // ACTUAL PAID AMOUNT
+      //
+      // Pending or failed orders must not be
+      // counted as successful payments.
+      // ========================================
+
+      const finalPaidAmount = isPaid
+        ? payableAmount
+        : 0;
+
+      // ========================================
+      // PAYMENT DATE
+      // ========================================
+
+      const paidAt = isPaid
+        ? paymentOrder?.paidAt ??
+          booking.paidAt ??
+          null
+        : null;
+
+      // ========================================
+      // RETURN REPORT DATA
+      // ========================================
+
+      return {
+        id: booking.id,
+
+        userId: booking.userId,
+
+        paymentOrderId:
+          paymentOrder?.id ?? null,
+
+        kundaliProductId:
+          booking.kundaliProductId,
+
+        // ======================================
+        // USER INFORMATION
+        // ======================================
+
+        userName:
+          booking.user?.name ?? null,
+
+        userMobile:
+          booking.user?.mobile ?? null,
+
+        // ======================================
+        // PRODUCT INFORMATION
+        // ======================================
+
+        productName:
+          booking.productName ||
+          booking.kundaliProduct?.name ||
+          null,
+
+        productCode:
+          booking.productCode ||
+          booking.kundaliProduct?.code ||
+          null,
+
+        productImage:
+          booking.kundaliProduct?.image ?? null,
+
+        category:
+          booking.kundaliProduct?.category ?? null,
+
+        reportYear:
+          booking.reportYear ?? null,
+
+        language:
+          booking.language ?? null,
+
+        // ======================================
+        // PAYMENT INFORMATION
+        // ======================================
+
+        amount: originalAmount,
+
+        originalAmount,
+
+        payableAmount,
+
+        paymentAmount: finalPaidAmount,
+
+        finalPaidAmount,
+
+        discountAmount,
+
+        cashbackAmount,
+
+        currency:
+          paymentOrder?.currency ?? "INR",
+
+        paymentStatus:
+          booking.paymentStatus,
+
+        paymentOrderStatus:
+          paymentOrder?.status ?? null,
+
+        paidAt:
+          paidAt?.toISOString() ?? null,
+
+        // ======================================
+        // COUPON INFORMATION
+        // ======================================
+
+        couponId,
+
+        couponName,
+
+        couponType,
+
+        isCouponApplied,
+
+        isCouponRedeemed: Boolean(
+          paymentOrder?.couponRedemptions?.length,
+        ),
+
+        // ======================================
+        // CUSTOMER LOCATION
+        // ======================================
+
+        country:
+          paymentOrder?.country ?? null,
+
+        state:
+          paymentOrder?.state ?? null,
+
+        city:
+          paymentOrder?.city ?? null,
+
+        platform:
+          paymentOrder?.platform ?? null,
+
+        // ======================================
+        // RAZORPAY INFORMATION
+        // ======================================
+
+        razorpayOrderId:
+          paymentOrder?.razorpayOrderId ?? null,
+
+        razorpayPaymentId:
+          paymentOrder?.razorpayPaymentId ?? null,
+
+        // ======================================
+        // REPORT GENERATION INFORMATION
+        // ======================================
+
+        reportStatus:
+          booking.reportStatus,
+
+        generatedAt:
+          booking.generatedAt?.toISOString() ??
+          null,
+
+        generationError:
+          booking.generationError ?? null,
+
+        // ======================================
+        // DOWNLOAD INFORMATION
+        // ======================================
+
+        downloadCount:
+          booking.downloadCount ?? 0,
+
+        isDownloaded:
+          booking.downloadCount > 0,
+
+        lastDownloadedAt:
+          booking.lastDownloadedAt?.toISOString() ??
+          null,
+
+        // ======================================
+        // TIMESTAMPS
+        // ======================================
+
+        bookingDate:
+          booking.createdAt.toISOString(),
+
+        createdAt:
+          booking.createdAt.toISOString(),
+
+        updatedAt:
+          booking.updatedAt.toISOString(),
+      };
+    });
+
+    // ==========================================
+    // 10. RETURN FINAL RESPONSE
+    // ==========================================
+
+    return {
+      success: true,
+
+      message:
+        "Kundali report bookings fetched successfully",
+
+      total,
+
+      currentPage,
+
+      totalPages: Math.ceil(total / take),
+
+      limit: take,
+
+      data,
+    };
+  } catch (error) {
+    console.error(
+      "getdownloadedKundaliReport error:",
+      error,
+    );
+
+    throw new Error(
+      error.message ||
+        "Failed to fetch Kundali report bookings",
+    );
+  }
+},
 
     getAdminPujaBookingReport: async (
       _,
