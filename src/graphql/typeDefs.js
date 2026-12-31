@@ -2519,7 +2519,7 @@ type AdminPujaBookingReportResponse {
   data: [AdminPujaBookingReport!]!
 }
 
-  }
+
   enum BookingStatus {
     PENDING
     CONFIRMED
