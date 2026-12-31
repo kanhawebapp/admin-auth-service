@@ -2518,34 +2518,7 @@ type AdminPujaBookingReportResponse {
   limit: Int!
   data: [AdminPujaBookingReport!]!
 }
-  type AdminPujaBookingReportItem {
-    id: ID!
-    userId: String!
-    userName: String
-    userMobile: String
 
-    pujaId: String!
-    pujaName: String
-
-    mantraOptionId: String
-    mantraOptionName: String
-
-    quantity: Int!
-    unitPrice: Float!
-    totalAmount: Float!
-
-    paymentStatus: PaymentStatus!
-    bookingStatus: String!
-    bookingDate: String
-  }
-
-  type AdminPujaBookingReport {
-    success: Boolean!
-    total: Int!
-    currentPage: Int!
-    totalPages: Int!
-    limit: Int!
-    data: [AdminPujaBookingReportItem!]!
   }
   enum BookingStatus {
     PENDING
@@ -3142,7 +3115,13 @@ type AdminPujaBookingReportResponse {
     limit: Int!
     data: [AdminDownloadedKundaliReport!]!
   }
-
+  type AdminServiceBookingReportResponse {
+    success: Boolean!
+    total: Int!
+    currentPage: Int!
+    totalPages: Int!
+    limit: Int!
+    data: [AdminServiceBookingReport!]!
   type Query {
     getLanguages: [Language!]!
     getHealingEnquiries(
