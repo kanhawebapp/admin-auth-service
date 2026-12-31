@@ -7076,132 +7076,768 @@ getGiftHistory: async (
   }
 },
 
-    getAdminPujaBookingReport: async (
-      _,
-      { page = 1, limit = 20, paymentStatus, bookingStatus },
-      context,
-    ) => {
-      try {
-        // ==========================================
-        // SUPER_ADMIN ONLY
-        // ==========================================
-        if (!context.user || context.user.role.name !== "SUPER_ADMIN") {
-          throw new Error("Only SUPER_ADMIN can view puja booking reports");
-        }
+   getAdminPujaBookingReport: async (
+  _,
+  {
+    page = 1,
+    limit = 20,
+    paymentStatus,
+    bookingStatus,
+    query,
+    country,
+    state,
+    city,
+    platform,
+    startDate,
+    endDate,
+  },
+  context,
+) => {
+  try {
+    // ==========================================
+    // 1. SUPER_ADMIN ONLY
+    // ==========================================
 
-        // ==========================================
-        // PAGINATION
-        // ==========================================
-        const currentPage = Math.max(1, Number(page) || 1);
-        const take = Math.min(Math.max(1, Number(limit) || 20), 100);
-        const skip = (currentPage - 1) * take;
+    if (
+      !context.user ||
+      context.user.role?.name !== "SUPER_ADMIN"
+    ) {
+      throw new Error(
+        "Only SUPER_ADMIN can view puja booking reports",
+      );
+    }
 
-        // ==========================================
-        // FILTER
-        // ==========================================
-        const where = {};
+    // ==========================================
+    // 2. PAGINATION
+    // ==========================================
 
-        if (paymentStatus) {
-          where.paymentStatus = paymentStatus;
-        }
+    const currentPage = Math.max(
+      1,
+      Number(page) || 1,
+    );
 
-        if (bookingStatus) {
-          where.bookingStatus = bookingStatus;
-        }
+    const take = Math.min(
+      Math.max(1, Number(limit) || 20),
+      100,
+    );
 
-        // ==========================================
-        // FETCH BOOKINGS + TOTAL
-        // ==========================================
-        const [bookings, total] = await Promise.all([
-          prisma.pujaBooking.findMany({
-            where,
-            skip,
-            take,
-            orderBy: {
+    const skip = (currentPage - 1) * take;
+
+    // ==========================================
+    // 3. BOOKING FILTERS
+    // ==========================================
+
+    const where = {};
+
+    if (paymentStatus) {
+      where.paymentStatus = paymentStatus;
+    }
+
+    if (bookingStatus) {
+      where.bookingStatus = bookingStatus;
+    }
+
+    // ==========================================
+    // 4. SEARCH FILTER
+    // ==========================================
+
+    if (query?.trim()) {
+      const search = query.trim();
+
+      where.OR = [
+        {
+          id: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          mantraOptionName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          user: {
+            name: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+        {
+          user: {
+            mobile: {
+              contains: search,
+            },
+          },
+        },
+        {
+          puja: {
+            title: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        },
+      ];
+    }
+
+    // ==========================================
+    // 5. DATE FILTER
+    // Filter based on booking creation date
+    // ==========================================
+
+    if (startDate) {
+      const parsedStartDate = new Date(startDate);
+
+      if (Number.isNaN(parsedStartDate.getTime())) {
+        throw new Error("Invalid startDate");
+      }
+
+      where.createdAt = {
+        ...where.createdAt,
+        gte: parsedStartDate,
+      };
+    }
+
+    if (endDate) {
+      const parsedEndDate = new Date(endDate);
+
+      if (Number.isNaN(parsedEndDate.getTime())) {
+        throw new Error("Invalid endDate");
+      }
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+        parsedEndDate.setUTCHours(23, 59, 59, 999);
+      }
+
+      where.createdAt = {
+        ...where.createdAt,
+        lte: parsedEndDate,
+      };
+    }
+
+    if (
+      where.createdAt?.gte &&
+      where.createdAt?.lte &&
+      where.createdAt.gte > where.createdAt.lte
+    ) {
+      throw new Error(
+        "startDate cannot be later than endDate",
+      );
+    }
+
+    // ==========================================
+    // 6. PAYMENT LOCATION FILTERS
+    // ==========================================
+
+    const paymentLogWhere = {
+      serviceType: "PUJA",
+      status: "SUCCESS",
+    };
+
+    if (country?.trim()) {
+      paymentLogWhere.country = {
+        equals: country.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    if (state?.trim()) {
+      paymentLogWhere.state = {
+        equals: state.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    if (city?.trim()) {
+      paymentLogWhere.city = {
+        equals: city.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    if (platform?.trim()) {
+      paymentLogWhere.platform = {
+        equals: platform.trim(),
+        mode: "insensitive",
+      };
+    }
+
+    const hasLocationFilters = Boolean(
+      country?.trim() ||
+      state?.trim() ||
+      city?.trim() ||
+      platform?.trim(),
+    );
+
+    // ==========================================
+    // 7. FILTER BOOKINGS BY PAYMENT LOCATION
+    // ==========================================
+
+    if (hasLocationFilters) {
+      const matchingPaymentLogs =
+        await prisma.servicesBankPaymentLog.findMany({
+          where: paymentLogWhere,
+
+          select: {
+            bookingId: true,
+          },
+
+          distinct: ["bookingId"],
+        });
+
+      const matchingBookingIds = matchingPaymentLogs
+        .map((payment) => payment.bookingId)
+        .filter(Boolean);
+
+      where.id = {
+        in: matchingBookingIds,
+      };
+    }
+
+    // ==========================================
+    // 8. FETCH BOOKINGS + TOTAL COUNT
+    // ==========================================
+
+    const [bookings, total] = await Promise.all([
+      prisma.pujaBooking.findMany({
+        where,
+
+        skip,
+        take,
+
+        orderBy: [
+          {
+            createdAt: "desc",
+          },
+          {
+            id: "desc",
+          },
+        ],
+
+        select: {
+          id: true,
+
+          userId: true,
+
+          pujaId: true,
+
+          mantraOptionId: true,
+
+          mantraOptionName: true,
+
+          quantity: true,
+
+          unitPrice: true,
+
+          totalAmount: true,
+
+          paymentStatus: true,
+
+          bookingStatus: true,
+
+          createdAt: true,
+
+          // ======================================
+          // USER INFORMATION
+          // ======================================
+
+          user: {
+            select: {
+              name: true,
+              mobile: true,
+            },
+          },
+
+          // ======================================
+          // PUJA INFORMATION
+          // ======================================
+
+          puja: {
+            select: {
+              title: true,
+            },
+          },
+        },
+      }),
+
+      prisma.pujaBooking.count({
+        where,
+      }),
+    ]);
+
+    // ==========================================
+    // 9. GET BOOKING IDS
+    // ==========================================
+
+    const bookingIds = bookings.map(
+      (booking) => booking.id,
+    );
+
+    // ==========================================
+    // 10. FETCH PAYMENT ORDERS AND BANK LOGS
+    //
+    // Fetch in batches to avoid querying the
+    // database separately for every booking.
+    // ==========================================
+
+    const [paymentOrders, paymentLogs] =
+      await Promise.all([
+        prisma.pujaPaymentOrder.findMany({
+          where: {
+            bookingId: {
+              in: bookingIds,
+            },
+          },
+
+          orderBy: [
+            {
               createdAt: "desc",
             },
-            select: {
-              id: true,
-              userId: true,
-              pujaId: true,
+            {
+              id: "desc",
+            },
+          ],
 
-              mantraOptionId: true,
-              mantraOptionName: true,
+          select: {
+            id: true,
 
-              quantity: true,
-              unitPrice: true,
-              totalAmount: true,
+            userId: true,
 
-              paymentStatus: true,
-              bookingStatus: true,
+            bookingId: true,
 
-              createdAt: true,
+            totalAmount: true,
 
-              // USER
-              user: {
-                select: {
-                  name: true,
-                  mobile: true,
-                },
-              },
+            payableAmount: true,
 
-              // PUJA
-              puja: {
-                select: {
-                  title: true,
-                },
+            discount: true,
+
+            cashback: true,
+
+            couponId: true,
+
+            status: true,
+
+            razorpayOrderId: true,
+
+            createdAt: true,
+
+            // ==================================
+            // COUPON INFORMATION
+            // ==================================
+
+            coupon: {
+              select: {
+                id: true,
+
+                code: true,
+
+                type: true,
               },
             },
-          }),
+          },
+        }),
 
-          prisma.pujaBooking.count({ where }),
-        ]);
+        prisma.servicesBankPaymentLog.findMany({
+          where: {
+            ...paymentLogWhere,
 
-        // ==========================================
-        // FORMAT RESPONSE
-        // ==========================================
-        const data = bookings.map((booking) => ({
-          id: booking.id,
+            bookingId: {
+              in: bookingIds,
+            },
+          },
 
-          userId: booking.userId,
-          userName: booking.user?.name || null,
-          userMobile: booking.user?.mobile || null,
+          orderBy: [
+            {
+              createdAt: "desc",
+            },
+            {
+              id: "desc",
+            },
+          ],
+        }),
+      ]);
 
-          pujaId: booking.pujaId,
-          pujaName: booking.puja?.title || null,
+    // ==========================================
+    // 11. CREATE PAYMENT ORDER MAP
+    //
+    // Prefer PAID payment order over newer
+    // pending or failed payment attempts.
+    // ==========================================
 
-          mantraOptionId: booking.mantraOptionId,
-          mantraOptionName: booking.mantraOptionName,
+    const paymentOrderMap = new Map();
 
-          quantity: booking.quantity,
-          unitPrice: Number(booking.unitPrice),
-          totalAmount: Number(booking.totalAmount),
+    for (const order of paymentOrders) {
+      const existingOrder = paymentOrderMap.get(
+        order.bookingId,
+      );
 
-          paymentStatus: booking.paymentStatus,
-          bookingStatus: booking.bookingStatus,
+      if (!existingOrder) {
+        paymentOrderMap.set(
+          order.bookingId,
+          order,
+        );
 
-          bookingDate: booking.createdAt
-            ? booking.createdAt.toISOString()
-            : null,
-        }));
-
-        // ==========================================
-        // RETURN
-        // ==========================================
-        return {
-          success: true,
-          total,
-          currentPage,
-          totalPages: Math.ceil(total / take),
-          limit: take,
-          data,
-        };
-      } catch (error) {
-        console.error("getAdminPujaBookingReport error:", error);
-
-        throw new Error(error.message || "Failed to fetch puja booking report");
+        continue;
       }
-    },
+
+      if (
+        existingOrder.status !== "PAID" &&
+        order.status === "PAID"
+      ) {
+        paymentOrderMap.set(
+          order.bookingId,
+          order,
+        );
+      }
+    }
+
+    // ==========================================
+    // 12. CREATE PAYMENT LOG MAP
+    // ==========================================
+
+    const paymentLogMap = new Map();
+
+    for (const payment of paymentLogs) {
+      if (!paymentLogMap.has(payment.bookingId)) {
+        paymentLogMap.set(
+          payment.bookingId,
+          payment,
+        );
+      }
+    }
+
+    // Match the successful bank payment with its
+    // corresponding payment order.
+
+    const orderByRazorpayId = new Map(
+      paymentOrders
+        .filter((order) => order.razorpayOrderId)
+        .map((order) => [
+          order.razorpayOrderId,
+          order,
+        ]),
+    );
+
+    // ==========================================
+    // 13. FORMAT RESPONSE
+    // ==========================================
+
+    const data = bookings.map((booking) => {
+      const paymentLog =
+        paymentLogMap.get(booking.id) ?? null;
+
+      const matchedOrder =
+        paymentLog?.razorpayOrderId
+          ? orderByRazorpayId.get(
+              paymentLog.razorpayOrderId,
+            )
+          : null;
+
+      const paymentOrder =
+        matchedOrder?.bookingId === booking.id
+          ? matchedOrder
+          : paymentOrderMap.get(booking.id) ?? null;
+
+      // ========================================
+      // ORIGINAL AMOUNT
+      // ========================================
+
+      const originalAmount = Number(
+        paymentOrder?.totalAmount ??
+          booking.totalAmount ??
+          0,
+      );
+
+      // ========================================
+      // COUPON INFORMATION
+      // ========================================
+
+      const couponId =
+        paymentLog?.couponId ??
+        paymentOrder?.couponId ??
+        null;
+
+      const couponName =
+        paymentOrder?.coupon?.code ?? null;
+
+      const couponType =
+        paymentOrder?.coupon?.type ?? null;
+
+      const isCouponApplied = Boolean(couponId);
+
+      // ========================================
+      // DISCOUNT AMOUNT
+      // ========================================
+
+      const discountAmount = Number(
+        paymentLog?.discount ??
+          paymentOrder?.discount ??
+          0,
+      );
+
+      // ========================================
+      // CASHBACK AMOUNT
+      // ========================================
+
+      const cashbackAmount = Number(
+        paymentLog?.cashback ??
+          paymentOrder?.cashback ??
+          0,
+      );
+
+      // ========================================
+      // PAYABLE AMOUNT
+      // ========================================
+
+      const payableAmount = Number(
+        paymentOrder?.payableAmount ??
+          paymentLog?.amount ??
+          Math.max(
+            0,
+            originalAmount - discountAmount,
+          ),
+      );
+
+      // ========================================
+      // ACTUAL PAYMENT AMOUNT
+      // ========================================
+
+      const isPaid =
+        paymentLog?.status === "SUCCESS" ||
+        paymentOrder?.status === "PAID";
+
+      const finalPaidAmount = isPaid
+        ? Number(
+            paymentLog?.totalAmount ??
+              paymentLog?.amount ??
+              payableAmount,
+          )
+        : 0;
+
+      // ========================================
+      // RETURN RESPONSE
+      // ========================================
+
+      return {
+        id: booking.id,
+
+        // ======================================
+        // USER INFORMATION
+        // ======================================
+
+        userId: booking.userId,
+
+        userName:
+          booking.user?.name ?? null,
+
+        userMobile:
+          booking.user?.mobile ?? null,
+
+        // ======================================
+        // PUJA INFORMATION
+        // ======================================
+
+        pujaId: booking.pujaId,
+
+        pujaName:
+          booking.puja?.title ?? null,
+
+        mantraOptionId:
+          booking.mantraOptionId,
+
+        mantraOptionName:
+          booking.mantraOptionName,
+
+        quantity: booking.quantity,
+
+        unitPrice: Number(
+          booking.unitPrice ?? 0,
+        ),
+
+        // ======================================
+        // AMOUNT INFORMATION
+        // ======================================
+
+        totalAmount: Number(
+          booking.totalAmount ?? 0,
+        ),
+
+        originalAmount,
+
+        payableAmount,
+
+        discountAmount,
+
+        cashbackAmount,
+
+        paymentAmount: finalPaidAmount,
+
+        finalPaidAmount,
+
+        // ======================================
+        // COUPON INFORMATION
+        // ======================================
+
+        couponId,
+
+        couponName,
+
+        couponType,
+
+        isCouponApplied,
+
+        // ======================================
+        // PAYMENT INFORMATION
+        // ======================================
+
+        paymentOrderId:
+          paymentOrder?.id ?? null,
+
+        paymentStatus:
+          booking.paymentStatus,
+
+        paymentOrderStatus:
+          paymentOrder?.status ?? null,
+
+        bookingStatus:
+          booking.bookingStatus,
+
+        invoiceNo:
+          paymentLog?.invoiceNo ?? null,
+
+        razorpayOrderId:
+          paymentLog?.razorpayOrderId ??
+          paymentOrder?.razorpayOrderId ??
+          null,
+
+        razorpayPaymentId:
+          paymentLog?.razorpayPaymentId ??
+          null,
+
+        provider:
+          paymentLog?.provider ?? null,
+
+        // Successful bank log creation time
+        paidAt: isPaid
+          ? paymentLog?.createdAt?.toISOString() ??
+            null
+          : null,
+
+        // ======================================
+        // CUSTOMER ADDRESS
+        // ======================================
+
+        country:
+          paymentLog?.country ?? null,
+
+        state:
+          paymentLog?.state ?? null,
+
+        city:
+          paymentLog?.city ?? null,
+
+        // ======================================
+        // PAYMENT PLATFORM
+        // ======================================
+
+        platform:
+          paymentLog?.platform ?? null,
+
+        // ======================================
+        // GST INFORMATION
+        // ======================================
+
+        taxableAmount:
+          paymentLog?.taxableAmount != null
+            ? Number(paymentLog.taxableAmount)
+            : null,
+
+        gstRate:
+          paymentLog?.gstRate != null
+            ? Number(paymentLog.gstRate)
+            : null,
+
+        cgst:
+          paymentLog?.cgst != null
+            ? Number(paymentLog.cgst)
+            : null,
+
+        sgst:
+          paymentLog?.sgst != null
+            ? Number(paymentLog.sgst)
+            : null,
+
+        igst:
+          paymentLog?.igst != null
+            ? Number(paymentLog.igst)
+            : null,
+
+        totalTax:
+          paymentLog?.totalTax != null
+            ? Number(paymentLog.totalTax)
+            : null,
+
+        // ======================================
+        // PAYMENT GATEWAY INFORMATION
+        // ======================================
+
+        pgCharge:
+          paymentLog?.pgCharge != null
+            ? Number(paymentLog.pgCharge)
+            : null,
+
+        pgTotal:
+          paymentLog?.pgTotal != null
+            ? Number(paymentLog.pgTotal)
+            : null,
+
+        receivableAmount:
+          paymentLog?.receivableAmount != null
+            ? Number(paymentLog.receivableAmount)
+            : null,
+
+        // ======================================
+        // BOOKING DATE
+        // ======================================
+
+        bookingDate:
+          booking.createdAt?.toISOString() ??
+          null,
+      };
+    });
+
+    // ==========================================
+    // 14. RETURN FINAL RESPONSE
+    // ==========================================
+
+    return {
+      success: true,
+
+      total,
+
+      currentPage,
+
+      totalPages: Math.ceil(total / take),
+
+      limit: take,
+
+      data,
+    };
+  } catch (error) {
+    console.error(
+      "getAdminPujaBookingReport error:",
+      error,
+    );
+
+    throw new Error(
+      error.message ||
+        "Failed to fetch puja booking report",
+    );
+  }
+},
 
     getEndedLiveStreams: async (_, { page = 1, limit = 20 }) => {
       try {

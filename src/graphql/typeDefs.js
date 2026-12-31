@@ -2442,39 +2442,97 @@ const typeDefs = gql`
 
   #---------GET BOOKED SERVICE-----------
 
-  type AdminServiceBookingReport {
+  type AdminPujaBookingReport {
     id: ID!
 
+    # User information
+
+    userId: ID!
     userName: String
     userMobile: String
-    serviceName: String
 
-    bookingStatus: String!
-    bookingDate: String!
-    assignedTo: String
+    # Puja information
 
-    # Original service amount
-    amount: Float
+    pujaId: ID!
+    pujaName: String
 
-    # Coupon information
-    couponName: String
-    couponType: String
+    mantraOptionId: ID
+    mantraOptionName: String
 
-    # Coupon amounts
+    quantity: Int!
+    unitPrice: Float!
+
+    # Amount information
+
+    totalAmount: Float!
+    originalAmount: Float!
+    payableAmount: Float!
     discountAmount: Float!
     cashbackAmount: Float!
-
-    # Actual amount paid by user
+    paymentAmount: Float!
     finalPaidAmount: Float!
+
+    # Coupon information
+
+    couponId: ID
+    couponName: String
+    couponType: String
+    isCouponApplied: Boolean!
+
+    # Payment information
+
+    paymentOrderId: ID
+
+    paymentStatus: PaymentStatus!
+    paymentOrderStatus: PaymentOrderStatus
+    bookingStatus: BookingStatus!
+
+    invoiceNo: String
+
+    razorpayOrderId: String
+    razorpayPaymentId: String
+
+    provider: String
+
+    paidAt: String
+
+    # Customer address
+
+    country: String
+    state: String
+    city: String
+
+    # Platform
+
+    platform: String
+
+    # GST information
+
+    taxableAmount: Float
+    gstRate: Float
+    cgst: Float
+    sgst: Float
+    igst: Float
+    totalTax: Float
+
+    # Payment gateway information
+
+    pgCharge: Float
+    pgTotal: Float
+    receivableAmount: Float
+
+    # Booking date
+
+    bookingDate: String
   }
 
-  type AdminServiceBookingReportResponse {
+  type AdminPujaBookingReportResponse {
     success: Boolean!
     total: Int!
     currentPage: Int!
     totalPages: Int!
     limit: Int!
-    data: [AdminServiceBookingReport!]!
+    data: [AdminPujaBookingReport!]!
   }
   type AdminPujaBookingReportItem {
     id: ID!
@@ -3116,12 +3174,21 @@ const typeDefs = gql`
       limit: Int = 20
     ): EndedLiveStreamsResponse!
     # puja services
+
     getAdminPujaBookingReport(
-      page: Int = 1
-      limit: Int = 20
+      page: Int
+      limit: Int
       paymentStatus: PaymentStatus
       bookingStatus: BookingStatus
-    ): AdminPujaBookingReport!
+      query: String
+      country: String
+      state: String
+      city: String
+      platform: String
+      startDate: String
+      endDate: String
+    ): AdminPujaBookingReportResponse!
+
     pujaServices: [PujaService!]!
 
     pujaService(id: ID, slug: String): PujaService
@@ -3423,7 +3490,7 @@ const typeDefs = gql`
 
     getKundaliProducts: KundaliProductResponse!
 
-     getdownloadedKundaliReport(
+    getdownloadedKundaliReport(
       page: Int
       limit: Int
       query: String
@@ -3875,8 +3942,6 @@ const typeDefs = gql`
     ): KundaliProduct!
 
     deleteKundaliProduct(id: ID!): Boolean!
-
-   
   }
 `;
 
