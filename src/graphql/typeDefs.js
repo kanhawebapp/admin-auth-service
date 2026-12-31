@@ -3115,14 +3115,39 @@ type AdminPujaBookingReportResponse {
     limit: Int!
     data: [AdminDownloadedKundaliReport!]!
   }
-type AdminServiceBookingReportResponse {
-  success: Boolean!
-  total: Int!
-  currentPage: Int!
-  totalPages: Int!
-  limit: Int!
-  data: [AdminServiceBookingReportItem!]!
-}
+     type AdminServiceBookingReport {
+    id: ID!
+
+    userName: String
+    userMobile: String
+    serviceName: String
+
+    bookingStatus: String!
+    bookingDate: String!
+    assignedTo: String
+
+    # Original service amount
+    amount: Float
+
+    # Coupon information
+    couponName: String
+    couponType: String
+
+    # Coupon amounts
+    discountAmount: Float!
+    cashbackAmount: Float!
+
+    # Actual amount paid by user
+    finalPaidAmount: Float!
+  }
+  type AdminServiceBookingReportResponse {
+    success: Boolean!
+    total: Int!
+    currentPage: Int!
+    totalPages: Int!
+    limit: Int!
+    data: [AdminServiceBookingReport!]!
+  }
   type Query {
     getLanguages: [Language!]!
     getHealingEnquiries(
