@@ -2357,8 +2357,13 @@ model KundaliPaymentOrder {
   // Payment status
 
   currency String @default("INR")
+  country String?
+  state   String?
+  city    String?
+  platform String?
 
   status PaymentOrderStatus @default(CREATED)
+  
 
   failureReason String?
   paidAt        DateTime?
