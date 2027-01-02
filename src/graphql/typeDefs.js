@@ -2443,82 +2443,81 @@ const typeDefs = gql`
   #---------GET BOOKED SERVICE-----------
 
   type AdminPujaBookingReport {
-  id: ID!
+    id: ID!
 
-  # User information
-  userId: ID!
-  userName: String
-  userMobile: String
+    # User information
+    userId: ID!
+    userName: String
+    userMobile: String
 
-  # Puja information
-  pujaId: ID!
-  pujaName: String
+    # Puja information
+    pujaId: ID!
+    pujaName: String
 
-  mantraOptionId: ID
-  mantraOptionName: String
+    mantraOptionId: ID
+    mantraOptionName: String
 
-  quantity: Int!
-  unitPrice: Float!
+    quantity: Int!
+    unitPrice: Float!
 
-  # Amount information
-  totalAmount: Float!
-  originalAmount: Float!
-  payableAmount: Float!
-  discountAmount: Float!
-  cashbackAmount: Float!
-  paymentAmount: Float!
-  finalPaidAmount: Float!
+    # Amount information
+    totalAmount: Float!
+    originalAmount: Float!
+    payableAmount: Float!
+    discountAmount: Float!
+    cashbackAmount: Float!
+    paymentAmount: Float!
+    finalPaidAmount: Float!
 
-  # Coupon information
-  couponId: ID
-  couponName: String
-  couponType: String
-  isCouponApplied: Boolean!
+    # Coupon information
+    couponId: ID
+    couponName: String
+    couponType: String
+    isCouponApplied: Boolean!
 
-  # Payment information
-  paymentOrderId: ID
-  paymentStatus: PaymentStatus!
-  paymentOrderStatus: PaymentOrderStatus
-  bookingStatus: BookingStatus!
+    # Payment information
+    paymentOrderId: ID
+    paymentStatus: PaymentStatus!
+    paymentOrderStatus: PaymentOrderStatus
+    bookingStatus: BookingStatus!
 
-  invoiceNo: String
-  razorpayOrderId: String
-  razorpayPaymentId: String
-  provider: String
-  paidAt: String
+    invoiceNo: String
+    razorpayOrderId: String
+    razorpayPaymentId: String
+    provider: String
+    paidAt: String
 
-  # Customer address
-  country: String
-  state: String
-  city: String
-  platform: String
+    # Customer address
+    country: String
+    state: String
+    city: String
+    platform: String
 
-  # GST information
-  taxableAmount: Float
-  gstRate: Float
-  cgst: Float
-  sgst: Float
-  igst: Float
-  totalTax: Float
+    # GST information
+    taxableAmount: Float
+    gstRate: Float
+    cgst: Float
+    sgst: Float
+    igst: Float
+    totalTax: Float
 
-  # Payment gateway information
-  pgCharge: Float
-  pgTotal: Float
-  receivableAmount: Float
+    # Payment gateway information
+    pgCharge: Float
+    pgTotal: Float
+    receivableAmount: Float
 
-  # Booking date
-  bookingDate: String
-}
+    # Booking date
+    bookingDate: String
+  }
 
-type AdminPujaBookingReportResponse {
-  success: Boolean!
-  total: Int!
-  currentPage: Int!
-  totalPages: Int!
-  limit: Int!
-  data: [AdminPujaBookingReport!]!
-}
-
+  type AdminPujaBookingReportResponse {
+    success: Boolean!
+    total: Int!
+    currentPage: Int!
+    totalPages: Int!
+    limit: Int!
+    data: [AdminPujaBookingReport!]!
+  }
 
   enum BookingStatus {
     PENDING
@@ -3115,7 +3114,7 @@ type AdminPujaBookingReportResponse {
     limit: Int!
     data: [AdminDownloadedKundaliReport!]!
   }
-     type AdminServiceBookingReport {
+  type AdminServiceBookingReport {
     id: ID!
 
     userName: String
@@ -3151,92 +3150,165 @@ type AdminPujaBookingReportResponse {
 
   #------------START FOR SUBSCRIPTION-----
   # --------------------------------
-# SUBSCRIPTION QUOTA PERIOD
-# --------------------------------
+  # SUBSCRIPTION QUOTA PERIOD
+  # --------------------------------
 
-enum SubscriptionQuotaPeriod {
-  LIFETIME
-  MONTHLY
-}
+  enum SubscriptionQuotaPeriod {
+    LIFETIME
+    MONTHLY
+  }
 
-# --------------------------------
-# SUBSCRIPTION PLAN DETAIL
-# --------------------------------
+  # --------------------------------
+  # SUBSCRIPTION PLAN DETAIL
+  # --------------------------------
 
-type SubscriptionPlanDetail {
-  id: ID!
-  planId: String!
-  title: String!
-  description: String
-  sortOrder: Int!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
+  type SubscriptionPlanDetail {
+    id: ID!
+    planId: String!
+    title: String!
+    description: String
+    sortOrder: Int!
+    isActive: Boolean!
+    createdAt: String!
+    updatedAt: String!
+  }
 
-# --------------------------------
-# SUBSCRIPTION PLAN
-# --------------------------------
+  # --------------------------------
+  # SUBSCRIPTION PLAN
+  # --------------------------------
 
-type SubscriptionPlan {
-  id: ID!
+  type SubscriptionPlan {
+    id: ID!
 
-  name: String!
-  code: String!
-  description: String
+    name: String!
+    code: String!
+    description: String
 
-  price: Float!
-  currency: String!
+    price: Float!
+    currency: String!
 
-  validityDays: Int!
+    validityDays: Int!
 
-  unlimitedSessions: Boolean!
-  sessionsPerPeriod: Int
-  quotaPeriod: SubscriptionQuotaPeriod!
+    unlimitedSessions: Boolean!
+    sessionsPerPeriod: Int
 
-  maxMinutesPerSession: Int!
+    quotaPeriod: SubscriptionQuotaPeriod!
 
-  allowedServices: [String!]!
+    maxMinutesPerSession: Int!
 
-  badge: String
-  sortOrder: Int!
-  isPopular: Boolean!
-  isActive: Boolean!
+    allowedServices: [String!]!
 
-  details: [SubscriptionPlanDetail!]!
+    badge: String
 
-  createdAt: String!
-  updatedAt: String!
-}
+    sortOrder: Int!
 
-# --------------------------------
-# CREATE SUBSCRIPTION PLAN INPUT
-# --------------------------------
+    isPopular: Boolean!
 
-input CreateSubscriptionPlanInput {
-  name: String!
-  code: String!
-  description: String
+    isActive: Boolean!
 
-  price: Float!
-  currency: String! = "INR"
+    totalSubscriptions: Int
 
-  validityDays: Int!
+    details: [SubscriptionPlanDetail!]!
 
-  unlimitedSessions: Boolean! = false
-  sessionsPerPeriod: Int
+    createdAt: String!
+    updatedAt: String!
+  }
 
-  quotaPeriod: SubscriptionQuotaPeriod! = LIFETIME
+  # --------------------------------
+  # PAGINATION RESPONSE
+  # --------------------------------
 
-  maxMinutesPerSession: Int!
+  type SubscriptionPlanResponse {
+    data: [SubscriptionPlan!]!
 
-  allowedServices: [String!]! = ["CHAT", "CALL"]
+    totalCount: Int!
 
-  badge: String
-  sortOrder: Int! = 0
-  isPopular: Boolean! = false
-  isActive: Boolean! = true
-}
+    currentPage: Int!
+
+    totalPages: Int!
+  }
+
+  # --------------------------------
+  # CREATE SUBSCRIPTION PLAN INPUT
+  # --------------------------------
+
+  input CreateSubscriptionPlanInput {
+    name: String!
+    code: String!
+    description: String
+
+    price: Float!
+    currency: String! = "INR"
+
+    validityDays: Int!
+
+    unlimitedSessions: Boolean! = false
+
+    sessionsPerPeriod: Int
+
+    quotaPeriod: SubscriptionQuotaPeriod! = LIFETIME
+
+    maxMinutesPerSession: Int!
+
+    allowedServices: [String!]! = ["CHAT", "CALL"]
+
+    badge: String
+
+    sortOrder: Int! = 0
+
+    isPopular: Boolean! = false
+
+    isActive: Boolean! = true
+  }
+
+  # --------------------------------
+  # UPDATE SUBSCRIPTION PLAN INPUT
+  # --------------------------------
+
+  input UpdateSubscriptionPlanInput {
+    name: String
+
+    code: String
+
+    description: String
+
+    price: Float
+
+    currency: String
+
+    validityDays: Int
+
+    unlimitedSessions: Boolean
+
+    sessionsPerPeriod: Int
+
+    quotaPeriod: SubscriptionQuotaPeriod
+
+    maxMinutesPerSession: Int
+
+    allowedServices: [String!]
+
+    badge: String
+
+    sortOrder: Int
+
+    isPopular: Boolean
+
+    isActive: Boolean
+  }
+
+  # --------------------------------
+  # DELETE SUBSCRIPTION PLAN RESPONSE
+  # --------------------------------
+
+  type DeleteSubscriptionPlanResponse {
+    success: Boolean!
+
+    message: String!
+
+    id: ID!
+  }
+
   #-----END SUBSCRIPTION----------
   type Query {
     getLanguages: [Language!]!
@@ -3584,6 +3656,16 @@ input CreateSubscriptionPlanInput {
       startDate: String
       endDate: String
     ): AdminDownloadedKundaliReportResponse!
+
+    getSubscriptionPlan(
+      page: Int = 1
+      limit: Int = 10
+      search: String
+      isActive: Boolean
+      isPopular: Boolean
+      quotaPeriod: SubscriptionQuotaPeriod
+      filter: String
+    ): SubscriptionPlanResponse!
   }
 
   type Mutation {
@@ -4023,9 +4105,15 @@ input CreateSubscriptionPlanInput {
     deleteKundaliProduct(id: ID!): Boolean!
 
     createSubscriptionPlan(
-  input: CreateSubscriptionPlanInput!
-): SubscriptionPlan!
+      input: CreateSubscriptionPlanInput!
+    ): SubscriptionPlan!
 
+    updateSubscriptionPlan(
+      id: ID!
+      input: UpdateSubscriptionPlanInput!
+    ): SubscriptionPlan!
+
+    deleteSubscriptionPlan(id: ID!): DeleteSubscriptionPlanResponse!
   }
 `;
 

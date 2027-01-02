@@ -103,7 +103,7 @@ const handleUpload = async (file) => {
         if (size > MAX_SIZE) {
           stream.destroy();
           out.destroy();
-          fs.unlink(uploadPath, () => { });
+          fs.unlink(uploadPath, () => {});
           reject(new Error("File too large (max 5MB)"));
         }
       });
@@ -138,7 +138,7 @@ async function logGraphQLEvent(type, operation, userId = null, details = {}) {
       details,
       timestamp: new Date(),
     });
-  } catch (error) { }
+  } catch (error) {}
 }
 
 async function checkPermission(context, requiredPermission) {
@@ -740,42 +740,42 @@ export const resolvers = {
         const where = {
           ...(query
             ? {
-              OR: [
-                {
-                  name: {
-                    contains: query,
-                    mode: "insensitive",
+                OR: [
+                  {
+                    name: {
+                      contains: query,
+                      mode: "insensitive",
+                    },
                   },
-                },
-                {
-                  displayName: {
-                    contains: query,
-                    mode: "insensitive",
+                  {
+                    displayName: {
+                      contains: query,
+                      mode: "insensitive",
+                    },
                   },
-                },
-                {
-                  email: {
-                    contains: query,
-                    mode: "insensitive",
+                  {
+                    email: {
+                      contains: query,
+                      mode: "insensitive",
+                    },
                   },
-                },
-                {
-                  contactNo: {
-                    contains: query,
+                  {
+                    contactNo: {
+                      contains: query,
+                    },
                   },
-                },
-                {
-                  skills: {
-                    has: query,
+                  {
+                    skills: {
+                      has: query,
+                    },
                   },
-                },
-                {
-                  languages: {
-                    has: query,
+                  {
+                    languages: {
+                      has: query,
+                    },
                   },
-                },
-              ],
-            }
+                ],
+              }
             : {}),
         };
 
@@ -2362,30 +2362,30 @@ export const resolvers = {
         const allWalletTransactions =
           walletIds.length > 0
             ? await prisma.walletTransaction.findMany({
-              where: {
-                userWalletId: {
-                  in: walletIds,
+                where: {
+                  userWalletId: {
+                    in: walletIds,
+                  },
                 },
-              },
 
-              select: {
-                id: true,
-                userWalletId: true,
-                type: true,
-                coins: true,
-                updatedBalance: true,
-                createdAt: true,
-              },
+                select: {
+                  id: true,
+                  userWalletId: true,
+                  type: true,
+                  coins: true,
+                  updatedBalance: true,
+                  createdAt: true,
+                },
 
-              orderBy: [
-                {
-                  createdAt: "desc",
-                },
-                {
-                  id: "desc",
-                },
-              ],
-            })
+                orderBy: [
+                  {
+                    createdAt: "desc",
+                  },
+                  {
+                    id: "desc",
+                  },
+                ],
+              })
             : [];
 
         // =========================================================
@@ -2395,17 +2395,17 @@ export const resolvers = {
         const wallets =
           walletIds.length > 0
             ? await prisma.userWallet.findMany({
-              where: {
-                id: {
-                  in: walletIds,
+                where: {
+                  id: {
+                    in: walletIds,
+                  },
                 },
-              },
 
-              select: {
-                id: true,
-                balanceCoins: true,
-              },
-            })
+                select: {
+                  id: true,
+                  balanceCoins: true,
+                },
+              })
             : [];
 
         const currentBalanceMap = new Map();
@@ -4656,24 +4656,18 @@ export const resolvers = {
         startDate,
         endDate,
       },
-      { prisma }
+      { prisma },
     ) => {
       try {
         // =====================================================
         // STEP 1: PAGINATION
         // =====================================================
 
-        const safePage = Math.max(
-          1,
-          Math.trunc(Number(page) || 1)
-        );
+        const safePage = Math.max(1, Math.trunc(Number(page) || 1));
 
         const safeLimit = Math.min(
           100,
-          Math.max(
-            1,
-            Math.trunc(Number(limit) || 20)
-          )
+          Math.max(1, Math.trunc(Number(limit) || 20)),
         );
 
         const skip = (safePage - 1) * safeLimit;
@@ -4683,11 +4677,7 @@ export const resolvers = {
         // =====================================================
 
         const roundAmount = (amount) => {
-          return (
-            Math.round(
-              (Number(amount) + Number.EPSILON) * 100
-            ) / 100
-          );
+          return Math.round((Number(amount) + Number.EPSILON) * 100) / 100;
         };
 
         // Calculate astrologer and Dhwani commissions
@@ -4714,20 +4704,18 @@ export const resolvers = {
 
           // Astrologer commission amount
           const astrologerCommissionAmount = roundAmount(
-            (amount * commissionPercent) / 100
+            (amount * commissionPercent) / 100,
           );
 
           // Dhwani commission amount
           const dhwaniCommissionAmount = roundAmount(
-            amount - astrologerCommissionAmount
+            amount - astrologerCommissionAmount,
           );
 
           return {
             astrologerCommissionPercent: commissionPercent,
 
-            dhwaniCommissionPercent: roundAmount(
-              100 - commissionPercent
-            ),
+            dhwaniCommissionPercent: roundAmount(100 - commissionPercent),
 
             astrologerCommissionAmount,
 
@@ -4763,9 +4751,7 @@ export const resolvers = {
           where.createdAt = {};
 
           if (startDate) {
-            const fromDate = /^\d{4}-\d{2}-\d{2}$/.test(
-              startDate
-            )
+            const fromDate = /^\d{4}-\d{2}-\d{2}$/.test(startDate)
               ? new Date(`${startDate}T00:00:00.000+05:30`)
               : new Date(startDate);
 
@@ -4777,9 +4763,7 @@ export const resolvers = {
           }
 
           if (endDate) {
-            const toDate = /^\d{4}-\d{2}-\d{2}$/.test(
-              endDate
-            )
+            const toDate = /^\d{4}-\d{2}-\d{2}$/.test(endDate)
               ? new Date(`${endDate}T23:59:59.999+05:30`)
               : new Date(endDate);
 
@@ -4795,9 +4779,7 @@ export const resolvers = {
             where.createdAt.lte &&
             where.createdAt.gte > where.createdAt.lte
           ) {
-            throw new Error(
-              "Start date cannot be greater than end date"
-            );
+            throw new Error("Start date cannot be greater than end date");
           }
         }
 
@@ -4881,93 +4863,92 @@ export const resolvers = {
         // STEP 6: FETCH GIFT HISTORY AND FINANCIAL DATA
         // =====================================================
 
-        const [data, totalCount, groupedGiftHistory] =
-          await Promise.all([
-            // -------------------------------------------------
-            // Fetch paginated gift history
-            // -------------------------------------------------
+        const [data, totalCount, groupedGiftHistory] = await Promise.all([
+          // -------------------------------------------------
+          // Fetch paginated gift history
+          // -------------------------------------------------
 
-            prisma.giftHistory.findMany({
-              where,
+          prisma.giftHistory.findMany({
+            where,
 
-              select: {
-                id: true,
-                userId: true,
-                astrologerId: true,
-                giftId: true,
-                giftName: true,
-                giftPrice: true,
-                createdAt: true,
+            select: {
+              id: true,
+              userId: true,
+              astrologerId: true,
+              giftId: true,
+              giftName: true,
+              giftPrice: true,
+              createdAt: true,
 
-                user: {
-                  select: {
-                    id: true,
-                    name: true,
-                    mobile: true,
-                    countryCode: true,
-                  },
-                },
-
-                astrologer: {
-                  select: {
-                    id: true,
-                    name: true,
-                    displayName: true,
-                    contactNo: true,
-                  },
-                },
-
-                gift: {
-                  select: {
-                    id: true,
-                    name: true,
-                    image: true,
-                  },
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                  mobile: true,
+                  countryCode: true,
                 },
               },
 
-              orderBy: [
-                {
-                  createdAt: "desc",
+              astrologer: {
+                select: {
+                  id: true,
+                  name: true,
+                  displayName: true,
+                  contactNo: true,
                 },
-                {
-                  id: "desc",
-                },
-              ],
-
-              skip,
-              take: safeLimit,
-            }),
-
-            // -------------------------------------------------
-            // Total filtered records
-            // -------------------------------------------------
-
-            prisma.giftHistory.count({
-              where,
-            }),
-
-            // -------------------------------------------------
-            // Group by astrologer and gift price
-            //
-            // Grouping by gift price allows the summary to use
-            // the same per-gift rounding as the report rows.
-            // -------------------------------------------------
-
-            prisma.giftHistory.groupBy({
-              by: ["astrologerId", "giftPrice"],
-
-              where,
-
-              _sum: {
-                giftPrice: true,
               },
 
-              _count: {
-                _all: true,
+              gift: {
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                },
               },
-            }),
-          ]);
+            },
+
+            orderBy: [
+              {
+                createdAt: "desc",
+              },
+              {
+                id: "desc",
+              },
+            ],
+
+            skip,
+            take: safeLimit,
+          }),
+
+          // -------------------------------------------------
+          // Total filtered records
+          // -------------------------------------------------
+
+          prisma.giftHistory.count({
+            where,
+          }),
+
+          // -------------------------------------------------
+          // Group by astrologer and gift price
+          //
+          // Grouping by gift price allows the summary to use
+          // the same per-gift rounding as the report rows.
+          // -------------------------------------------------
+
+          prisma.giftHistory.groupBy({
+            by: ["astrologerId", "giftPrice"],
+
+            where,
+
+            _sum: {
+              giftPrice: true,
+            },
+
+            _count: {
+              _all: true,
+            },
+          }),
+        ]);
 
         // =====================================================
         // STEP 7: GET UNIQUE ASTROLOGER IDS
@@ -4975,13 +4956,9 @@ export const resolvers = {
 
         const astrologerIds = [
           ...new Set([
-            ...groupedGiftHistory.map(
-              (item) => item.astrologerId
-            ),
+            ...groupedGiftHistory.map((item) => item.astrologerId),
 
-            ...data.map(
-              (item) => item.astrologerId
-            ),
+            ...data.map((item) => item.astrologerId),
           ]),
         ];
 
@@ -4991,22 +4968,22 @@ export const resolvers = {
 
         const pricingData = astrologerIds.length
           ? await prisma.astrologerPricing.findMany({
-            where: {
-              astrologerId: {
-                in: astrologerIds,
+              where: {
+                astrologerId: {
+                  in: astrologerIds,
+                },
+
+                // Correct PricingType enum
+                type: "GIFT_COMMISSION",
+
+                isActive: true,
               },
 
-              // Correct PricingType enum
-              type: "GIFT_COMMISSION",
-
-              isActive: true,
-            },
-
-            select: {
-              astrologerId: true,
-              commissionPercent: true,
-            },
-          })
+              select: {
+                astrologerId: true,
+                commissionPercent: true,
+              },
+            })
           : [];
 
         // =====================================================
@@ -5017,7 +4994,7 @@ export const resolvers = {
           pricingData.map((item) => [
             item.astrologerId,
             item.commissionPercent,
-          ])
+          ]),
         );
 
         // =====================================================
@@ -5025,13 +5002,11 @@ export const resolvers = {
         // =====================================================
 
         const mappedData = data.map((item) => {
-          const commissionPercent = commissionMap.get(
-            item.astrologerId
-          );
+          const commissionPercent = commissionMap.get(item.astrologerId);
 
           const commission = calculateCommission(
             item.giftPrice,
-            commissionPercent
+            commissionPercent,
           );
 
           return {
@@ -5043,14 +5018,11 @@ export const resolvers = {
 
             userId: item.userId,
 
-            userName:
-              item.user?.name || "N/A",
+            userName: item.user?.name || "N/A",
 
-            userMobile:
-              item.user?.mobile || null,
+            userMobile: item.user?.mobile || null,
 
-            userCountryCode:
-              item.user?.countryCode || null,
+            userCountryCode: item.user?.countryCode || null,
 
             // -------------------------------------------------
             // Astrologer details
@@ -5058,16 +5030,12 @@ export const resolvers = {
 
             astrologerId: item.astrologerId,
 
-            astrologerName:
-              item.astrologer?.name || "N/A",
+            astrologerName: item.astrologer?.name || "N/A",
 
             astrologerDisplayName:
-              item.astrologer?.displayName ||
-              item.astrologer?.name ||
-              "N/A",
+              item.astrologer?.displayName || item.astrologer?.name || "N/A",
 
-            astrologerMobile:
-              item.astrologer?.contactNo || null,
+            astrologerMobile: item.astrologer?.contactNo || null,
 
             // -------------------------------------------------
             // Gift details
@@ -5077,8 +5045,7 @@ export const resolvers = {
 
             giftName: item.giftName,
 
-            giftImage:
-              item.gift?.image || null,
+            giftImage: item.gift?.image || null,
 
             giftPrice: item.giftPrice,
 
@@ -5086,20 +5053,15 @@ export const resolvers = {
             // Commission details
             // -------------------------------------------------
 
-            astrologerCommissionPercent:
-              commission.astrologerCommissionPercent,
+            astrologerCommissionPercent: commission.astrologerCommissionPercent,
 
-            dhwaniCommissionPercent:
-              commission.dhwaniCommissionPercent,
+            dhwaniCommissionPercent: commission.dhwaniCommissionPercent,
 
-            astrologerCommissionAmount:
-              commission.astrologerCommissionAmount,
+            astrologerCommissionAmount: commission.astrologerCommissionAmount,
 
-            dhwaniCommissionAmount:
-              commission.dhwaniCommissionAmount,
+            dhwaniCommissionAmount: commission.dhwaniCommissionAmount,
 
-            commissionConfigured:
-              commission.commissionConfigured,
+            commissionConfigured: commission.commissionConfigured,
 
             // -------------------------------------------------
             // Transaction date
@@ -5126,22 +5088,18 @@ export const resolvers = {
         let unconfiguredGiftAmount = 0;
 
         for (const item of groupedGiftHistory) {
-          const giftAmount = Number(
-            item._sum.giftPrice || 0
-          );
+          const giftAmount = Number(item._sum.giftPrice || 0);
 
           const giftCount = item._count._all;
 
           totalGiftAmount += giftAmount;
 
-          const commissionPercent = commissionMap.get(
-            item.astrologerId
-          );
+          const commissionPercent = commissionMap.get(item.astrologerId);
 
           // Calculate commission for one gift
           const commission = calculateCommission(
             item.giftPrice,
-            commissionPercent
+            commissionPercent,
           );
 
           // -------------------------------------------------
@@ -5163,12 +5121,10 @@ export const resolvers = {
           configuredGiftCount += giftCount;
 
           totalAstrologerCommission +=
-            commission.astrologerCommissionAmount *
-            giftCount;
+            commission.astrologerCommissionAmount * giftCount;
 
           totalDhwaniCommission +=
-            commission.dhwaniCommissionAmount *
-            giftCount;
+            commission.dhwaniCommissionAmount * giftCount;
         }
 
         // =====================================================
@@ -5180,46 +5136,30 @@ export const resolvers = {
 
           currentPage: safePage,
 
-          totalPages: Math.ceil(
-            totalCount / safeLimit
-          ),
+          totalPages: Math.ceil(totalCount / safeLimit),
 
           financialSummary: {
-            totalGiftAmount: roundAmount(
-              totalGiftAmount
-            ),
+            totalGiftAmount: roundAmount(totalGiftAmount),
 
-            totalAstrologerCommission: roundAmount(
-              totalAstrologerCommission
-            ),
+            totalAstrologerCommission: roundAmount(totalAstrologerCommission),
 
-            totalDhwaniCommission: roundAmount(
-              totalDhwaniCommission
-            ),
+            totalDhwaniCommission: roundAmount(totalDhwaniCommission),
 
             configuredGiftCount,
 
             unconfiguredGiftCount,
 
-            unconfiguredGiftAmount: roundAmount(
-              unconfiguredGiftAmount
-            ),
+            unconfiguredGiftAmount: roundAmount(unconfiguredGiftAmount),
 
-            isCommissionSummaryComplete:
-              unconfiguredGiftCount === 0,
+            isCommissionSummaryComplete: unconfiguredGiftCount === 0,
           },
 
           data: mappedData,
         };
       } catch (error) {
-        console.error(
-          "getGiftHistory ERROR:",
-          error
-        );
+        console.error("getGiftHistory ERROR:", error);
 
-        throw new Error(
-          error.message || "Failed to fetch gift history"
-        );
+        throw new Error(error.message || "Failed to fetch gift history");
       }
     },
 
@@ -6301,7 +6241,7 @@ export const resolvers = {
             if (couponType === "DISCOUNT") {
               finalPaidAmount = Number(
                 paymentOrder.payableAmount ??
-                Math.max(0, originalAmount - discountAmount),
+                  Math.max(0, originalAmount - discountAmount),
               );
             } else if (couponType === "CASHBACK") {
               finalPaidAmount = Number(paymentOrder.payableAmount);
@@ -6408,28 +6348,17 @@ export const resolvers = {
         // 1. SUPER_ADMIN ONLY
         // ==========================================
 
-        if (
-          !context.user ||
-          context.user.role?.name !== "SUPER_ADMIN"
-        ) {
-          throw new Error(
-            "Only SUPER_ADMIN can view Kundali report bookings",
-          );
+        if (!context.user || context.user.role?.name !== "SUPER_ADMIN") {
+          throw new Error("Only SUPER_ADMIN can view Kundali report bookings");
         }
 
         // ==========================================
         // 2. PAGINATION
         // ==========================================
 
-        const currentPage = Math.max(
-          1,
-          Number(page) || 1,
-        );
+        const currentPage = Math.max(1, Number(page) || 1);
 
-        const take = Math.min(
-          Math.max(1, Number(limit) || 20),
-          100,
-        );
+        const take = Math.min(Math.max(1, Number(limit) || 20), 100);
 
         const skip = (currentPage - 1) * take;
 
@@ -6584,17 +6513,14 @@ export const resolvers = {
           paymentWhere.paidAt?.lte &&
           paymentWhere.paidAt.gte > paymentWhere.paidAt.lte
         ) {
-          throw new Error(
-            "startDate cannot be later than endDate",
-          );
+          throw new Error("startDate cannot be later than endDate");
         }
 
         // ==========================================
         // 7. APPLY PAYMENT ORDER FILTER
         // ==========================================
 
-        const hasPaymentFilters =
-          Object.keys(paymentWhere).length > 0;
+        const hasPaymentFilters = Object.keys(paymentWhere).length > 0;
 
         if (hasPaymentFilters) {
           where.paymentOrders = {
@@ -6796,37 +6722,29 @@ export const resolvers = {
           // Otherwise select the latest matching attempt.
 
           const paymentOrder =
-            booking.paymentOrders.find(
-              (order) => order.status === "PAID",
-            ) ??
+            booking.paymentOrders.find((order) => order.status === "PAID") ??
             booking.paymentOrders[0] ??
             null;
 
-          const isPaid =
-            paymentOrder?.status === "PAID";
+          const isPaid = paymentOrder?.status === "PAID";
 
           // ========================================
           // ORIGINAL AMOUNT
           // ========================================
 
           const originalAmount = Number(
-            paymentOrder?.totalAmount ??
-            booking.amount ??
-            0,
+            paymentOrder?.totalAmount ?? booking.amount ?? 0,
           );
 
           // ========================================
           // COUPON INFORMATION
           // ========================================
 
-          const couponId =
-            paymentOrder?.couponId ?? null;
+          const couponId = paymentOrder?.couponId ?? null;
 
-          const couponName =
-            paymentOrder?.coupon?.code ?? null;
+          const couponName = paymentOrder?.coupon?.code ?? null;
 
-          const couponType =
-            paymentOrder?.coupon?.type ?? null;
+          const couponType = paymentOrder?.coupon?.type ?? null;
 
           const isCouponApplied = Boolean(couponId);
 
@@ -6834,26 +6752,20 @@ export const resolvers = {
           // DISCOUNT AMOUNT
           // ========================================
 
-          const discountAmount = Number(
-            paymentOrder?.discount ?? 0,
-          );
+          const discountAmount = Number(paymentOrder?.discount ?? 0);
 
           // ========================================
           // CASHBACK AMOUNT
           // ========================================
 
-          const cashbackAmount = Number(
-            paymentOrder?.cashback ?? 0,
-          );
+          const cashbackAmount = Number(paymentOrder?.cashback ?? 0);
 
           // ========================================
           // PAYABLE AMOUNT
           // ========================================
 
           const payableAmount = Number(
-            paymentOrder?.payableAmount ??
-            booking.amount ??
-            0,
+            paymentOrder?.payableAmount ?? booking.amount ?? 0,
           );
 
           // ========================================
@@ -6863,18 +6775,14 @@ export const resolvers = {
           // counted as successful payments.
           // ========================================
 
-          const finalPaidAmount = isPaid
-            ? payableAmount
-            : 0;
+          const finalPaidAmount = isPaid ? payableAmount : 0;
 
           // ========================================
           // PAYMENT DATE
           // ========================================
 
           const paidAt = isPaid
-            ? paymentOrder?.paidAt ??
-            booking.paidAt ??
-            null
+            ? (paymentOrder?.paidAt ?? booking.paidAt ?? null)
             : null;
 
           // ========================================
@@ -6886,47 +6794,35 @@ export const resolvers = {
 
             userId: booking.userId,
 
-            paymentOrderId:
-              paymentOrder?.id ?? null,
+            paymentOrderId: paymentOrder?.id ?? null,
 
-            kundaliProductId:
-              booking.kundaliProductId,
+            kundaliProductId: booking.kundaliProductId,
 
             // ======================================
             // USER INFORMATION
             // ======================================
 
-            userName:
-              booking.user?.name ?? null,
+            userName: booking.user?.name ?? null,
 
-            userMobile:
-              booking.user?.mobile ?? null,
+            userMobile: booking.user?.mobile ?? null,
 
             // ======================================
             // PRODUCT INFORMATION
             // ======================================
 
             productName:
-              booking.productName ||
-              booking.kundaliProduct?.name ||
-              null,
+              booking.productName || booking.kundaliProduct?.name || null,
 
             productCode:
-              booking.productCode ||
-              booking.kundaliProduct?.code ||
-              null,
+              booking.productCode || booking.kundaliProduct?.code || null,
 
-            productImage:
-              booking.kundaliProduct?.image ?? null,
+            productImage: booking.kundaliProduct?.image ?? null,
 
-            category:
-              booking.kundaliProduct?.category ?? null,
+            category: booking.kundaliProduct?.category ?? null,
 
-            reportYear:
-              booking.reportYear ?? null,
+            reportYear: booking.reportYear ?? null,
 
-            language:
-              booking.language ?? null,
+            language: booking.language ?? null,
 
             // ======================================
             // PAYMENT INFORMATION
@@ -6946,17 +6842,13 @@ export const resolvers = {
 
             cashbackAmount,
 
-            currency:
-              paymentOrder?.currency ?? "INR",
+            currency: paymentOrder?.currency ?? "INR",
 
-            paymentStatus:
-              booking.paymentStatus,
+            paymentStatus: booking.paymentStatus,
 
-            paymentOrderStatus:
-              paymentOrder?.status ?? null,
+            paymentOrderStatus: paymentOrder?.status ?? null,
 
-            paidAt:
-              paidAt?.toISOString() ?? null,
+            paidAt: paidAt?.toISOString() ?? null,
 
             // ======================================
             // COUPON INFORMATION
@@ -6970,76 +6862,57 @@ export const resolvers = {
 
             isCouponApplied,
 
-            isCouponRedeemed: Boolean(
-              paymentOrder?.couponRedemptions?.length,
-            ),
+            isCouponRedeemed: Boolean(paymentOrder?.couponRedemptions?.length),
 
             // ======================================
             // CUSTOMER LOCATION
             // ======================================
 
-            country:
-              paymentOrder?.country ?? null,
+            country: paymentOrder?.country ?? null,
 
-            state:
-              paymentOrder?.state ?? null,
+            state: paymentOrder?.state ?? null,
 
-            city:
-              paymentOrder?.city ?? null,
+            city: paymentOrder?.city ?? null,
 
-            platform:
-              paymentOrder?.platform ?? null,
+            platform: paymentOrder?.platform ?? null,
 
             // ======================================
             // RAZORPAY INFORMATION
             // ======================================
 
-            razorpayOrderId:
-              paymentOrder?.razorpayOrderId ?? null,
+            razorpayOrderId: paymentOrder?.razorpayOrderId ?? null,
 
-            razorpayPaymentId:
-              paymentOrder?.razorpayPaymentId ?? null,
+            razorpayPaymentId: paymentOrder?.razorpayPaymentId ?? null,
 
             // ======================================
             // REPORT GENERATION INFORMATION
             // ======================================
 
-            reportStatus:
-              booking.reportStatus,
+            reportStatus: booking.reportStatus,
 
-            generatedAt:
-              booking.generatedAt?.toISOString() ??
-              null,
+            generatedAt: booking.generatedAt?.toISOString() ?? null,
 
-            generationError:
-              booking.generationError ?? null,
+            generationError: booking.generationError ?? null,
 
             // ======================================
             // DOWNLOAD INFORMATION
             // ======================================
 
-            downloadCount:
-              booking.downloadCount ?? 0,
+            downloadCount: booking.downloadCount ?? 0,
 
-            isDownloaded:
-              booking.downloadCount > 0,
+            isDownloaded: booking.downloadCount > 0,
 
-            lastDownloadedAt:
-              booking.lastDownloadedAt?.toISOString() ??
-              null,
+            lastDownloadedAt: booking.lastDownloadedAt?.toISOString() ?? null,
 
             // ======================================
             // TIMESTAMPS
             // ======================================
 
-            bookingDate:
-              booking.createdAt.toISOString(),
+            bookingDate: booking.createdAt.toISOString(),
 
-            createdAt:
-              booking.createdAt.toISOString(),
+            createdAt: booking.createdAt.toISOString(),
 
-            updatedAt:
-              booking.updatedAt.toISOString(),
+            updatedAt: booking.updatedAt.toISOString(),
           };
         });
 
@@ -7050,8 +6923,7 @@ export const resolvers = {
         return {
           success: true,
 
-          message:
-            "Kundali report bookings fetched successfully",
+          message: "Kundali report bookings fetched successfully",
 
           total,
 
@@ -7064,14 +6936,10 @@ export const resolvers = {
           data,
         };
       } catch (error) {
-        console.error(
-          "getdownloadedKundaliReport error:",
-          error,
-        );
+        console.error("getdownloadedKundaliReport error:", error);
 
         throw new Error(
-          error.message ||
-          "Failed to fetch Kundali report bookings",
+          error.message || "Failed to fetch Kundali report bookings",
         );
       }
     },
@@ -7098,28 +6966,17 @@ export const resolvers = {
         // 1. SUPER_ADMIN ONLY
         // ==========================================
 
-        if (
-          !context.user ||
-          context.user.role?.name !== "SUPER_ADMIN"
-        ) {
-          throw new Error(
-            "Only SUPER_ADMIN can view puja booking reports",
-          );
+        if (!context.user || context.user.role?.name !== "SUPER_ADMIN") {
+          throw new Error("Only SUPER_ADMIN can view puja booking reports");
         }
 
         // ==========================================
         // 2. PAGINATION
         // ==========================================
 
-        const currentPage = Math.max(
-          1,
-          Number(page) || 1,
-        );
+        const currentPage = Math.max(1, Number(page) || 1);
 
-        const take = Math.min(
-          Math.max(1, Number(limit) || 20),
-          100,
-        );
+        const take = Math.min(Math.max(1, Number(limit) || 20), 100);
 
         const skip = (currentPage - 1) * take;
 
@@ -7223,9 +7080,7 @@ export const resolvers = {
           where.createdAt?.lte &&
           where.createdAt.gte > where.createdAt.lte
         ) {
-          throw new Error(
-            "startDate cannot be later than endDate",
-          );
+          throw new Error("startDate cannot be later than endDate");
         }
 
         // ==========================================
@@ -7266,10 +7121,7 @@ export const resolvers = {
         }
 
         const hasLocationFilters = Boolean(
-          country?.trim() ||
-          state?.trim() ||
-          city?.trim() ||
-          platform?.trim(),
+          country?.trim() || state?.trim() || city?.trim() || platform?.trim(),
         );
 
         // ==========================================
@@ -7372,9 +7224,7 @@ export const resolvers = {
         // 9. GET BOOKING IDS
         // ==========================================
 
-        const bookingIds = bookings.map(
-          (booking) => booking.id,
-        );
+        const bookingIds = bookings.map((booking) => booking.id);
 
         // ==========================================
         // 10. FETCH PAYMENT ORDERS AND BANK LOGS
@@ -7383,82 +7233,81 @@ export const resolvers = {
         // database separately for every booking.
         // ==========================================
 
-        const [paymentOrders, paymentLogs] =
-          await Promise.all([
-            prisma.pujaPaymentOrder.findMany({
-              where: {
-                bookingId: {
-                  in: bookingIds,
+        const [paymentOrders, paymentLogs] = await Promise.all([
+          prisma.pujaPaymentOrder.findMany({
+            where: {
+              bookingId: {
+                in: bookingIds,
+              },
+            },
+
+            orderBy: [
+              {
+                createdAt: "desc",
+              },
+              {
+                id: "desc",
+              },
+            ],
+
+            select: {
+              id: true,
+
+              userId: true,
+
+              bookingId: true,
+
+              totalAmount: true,
+
+              payableAmount: true,
+
+              discount: true,
+
+              cashback: true,
+
+              couponId: true,
+
+              status: true,
+
+              razorpayOrderId: true,
+
+              createdAt: true,
+
+              // ==================================
+              // COUPON INFORMATION
+              // ==================================
+
+              coupon: {
+                select: {
+                  id: true,
+
+                  code: true,
+
+                  type: true,
                 },
               },
+            },
+          }),
 
-              orderBy: [
-                {
-                  createdAt: "desc",
-                },
-                {
-                  id: "desc",
-                },
-              ],
+          prisma.servicesBankPaymentLog.findMany({
+            where: {
+              ...paymentLogWhere,
 
-              select: {
-                id: true,
-
-                userId: true,
-
-                bookingId: true,
-
-                totalAmount: true,
-
-                payableAmount: true,
-
-                discount: true,
-
-                cashback: true,
-
-                couponId: true,
-
-                status: true,
-
-                razorpayOrderId: true,
-
-                createdAt: true,
-
-                // ==================================
-                // COUPON INFORMATION
-                // ==================================
-
-                coupon: {
-                  select: {
-                    id: true,
-
-                    code: true,
-
-                    type: true,
-                  },
-                },
+              bookingId: {
+                in: bookingIds,
               },
-            }),
+            },
 
-            prisma.servicesBankPaymentLog.findMany({
-              where: {
-                ...paymentLogWhere,
-
-                bookingId: {
-                  in: bookingIds,
-                },
+            orderBy: [
+              {
+                createdAt: "desc",
               },
-
-              orderBy: [
-                {
-                  createdAt: "desc",
-                },
-                {
-                  id: "desc",
-                },
-              ],
-            }),
-          ]);
+              {
+                id: "desc",
+              },
+            ],
+          }),
+        ]);
 
         // ==========================================
         // 11. CREATE PAYMENT ORDER MAP
@@ -7470,27 +7319,16 @@ export const resolvers = {
         const paymentOrderMap = new Map();
 
         for (const order of paymentOrders) {
-          const existingOrder = paymentOrderMap.get(
-            order.bookingId,
-          );
+          const existingOrder = paymentOrderMap.get(order.bookingId);
 
           if (!existingOrder) {
-            paymentOrderMap.set(
-              order.bookingId,
-              order,
-            );
+            paymentOrderMap.set(order.bookingId, order);
 
             continue;
           }
 
-          if (
-            existingOrder.status !== "PAID" &&
-            order.status === "PAID"
-          ) {
-            paymentOrderMap.set(
-              order.bookingId,
-              order,
-            );
+          if (existingOrder.status !== "PAID" && order.status === "PAID") {
+            paymentOrderMap.set(order.bookingId, order);
           }
         }
 
@@ -7502,10 +7340,7 @@ export const resolvers = {
 
         for (const payment of paymentLogs) {
           if (!paymentLogMap.has(payment.bookingId)) {
-            paymentLogMap.set(
-              payment.bookingId,
-              payment,
-            );
+            paymentLogMap.set(payment.bookingId, payment);
           }
         }
 
@@ -7515,10 +7350,7 @@ export const resolvers = {
         const orderByRazorpayId = new Map(
           paymentOrders
             .filter((order) => order.razorpayOrderId)
-            .map((order) => [
-              order.razorpayOrderId,
-              order,
-            ]),
+            .map((order) => [order.razorpayOrderId, order]),
         );
 
         // ==========================================
@@ -7526,29 +7358,23 @@ export const resolvers = {
         // ==========================================
 
         const data = bookings.map((booking) => {
-          const paymentLog =
-            paymentLogMap.get(booking.id) ?? null;
+          const paymentLog = paymentLogMap.get(booking.id) ?? null;
 
-          const matchedOrder =
-            paymentLog?.razorpayOrderId
-              ? orderByRazorpayId.get(
-                paymentLog.razorpayOrderId,
-              )
-              : null;
+          const matchedOrder = paymentLog?.razorpayOrderId
+            ? orderByRazorpayId.get(paymentLog.razorpayOrderId)
+            : null;
 
           const paymentOrder =
             matchedOrder?.bookingId === booking.id
               ? matchedOrder
-              : paymentOrderMap.get(booking.id) ?? null;
+              : (paymentOrderMap.get(booking.id) ?? null);
 
           // ========================================
           // ORIGINAL AMOUNT
           // ========================================
 
           const originalAmount = Number(
-            paymentOrder?.totalAmount ??
-            booking.totalAmount ??
-            0,
+            paymentOrder?.totalAmount ?? booking.totalAmount ?? 0,
           );
 
           // ========================================
@@ -7556,15 +7382,11 @@ export const resolvers = {
           // ========================================
 
           const couponId =
-            paymentLog?.couponId ??
-            paymentOrder?.couponId ??
-            null;
+            paymentLog?.couponId ?? paymentOrder?.couponId ?? null;
 
-          const couponName =
-            paymentOrder?.coupon?.code ?? null;
+          const couponName = paymentOrder?.coupon?.code ?? null;
 
-          const couponType =
-            paymentOrder?.coupon?.type ?? null;
+          const couponType = paymentOrder?.coupon?.type ?? null;
 
           const isCouponApplied = Boolean(couponId);
 
@@ -7573,9 +7395,7 @@ export const resolvers = {
           // ========================================
 
           const discountAmount = Number(
-            paymentLog?.discount ??
-            paymentOrder?.discount ??
-            0,
+            paymentLog?.discount ?? paymentOrder?.discount ?? 0,
           );
 
           // ========================================
@@ -7583,9 +7403,7 @@ export const resolvers = {
           // ========================================
 
           const cashbackAmount = Number(
-            paymentLog?.cashback ??
-            paymentOrder?.cashback ??
-            0,
+            paymentLog?.cashback ?? paymentOrder?.cashback ?? 0,
           );
 
           // ========================================
@@ -7594,11 +7412,8 @@ export const resolvers = {
 
           const payableAmount = Number(
             paymentOrder?.payableAmount ??
-            paymentLog?.amount ??
-            Math.max(
-              0,
-              originalAmount - discountAmount,
-            ),
+              paymentLog?.amount ??
+              Math.max(0, originalAmount - discountAmount),
           );
 
           // ========================================
@@ -7606,15 +7421,12 @@ export const resolvers = {
           // ========================================
 
           const isPaid =
-            paymentLog?.status === "SUCCESS" ||
-            paymentOrder?.status === "PAID";
+            paymentLog?.status === "SUCCESS" || paymentOrder?.status === "PAID";
 
           const finalPaidAmount = isPaid
             ? Number(
-              paymentLog?.totalAmount ??
-              paymentLog?.amount ??
-              payableAmount,
-            )
+                paymentLog?.totalAmount ?? paymentLog?.amount ?? payableAmount,
+              )
             : 0;
 
           // ========================================
@@ -7630,11 +7442,9 @@ export const resolvers = {
 
             userId: booking.userId,
 
-            userName:
-              booking.user?.name ?? null,
+            userName: booking.user?.name ?? null,
 
-            userMobile:
-              booking.user?.mobile ?? null,
+            userMobile: booking.user?.mobile ?? null,
 
             // ======================================
             // PUJA INFORMATION
@@ -7642,28 +7452,21 @@ export const resolvers = {
 
             pujaId: booking.pujaId,
 
-            pujaName:
-              booking.puja?.title ?? null,
+            pujaName: booking.puja?.title ?? null,
 
-            mantraOptionId:
-              booking.mantraOptionId,
+            mantraOptionId: booking.mantraOptionId,
 
-            mantraOptionName:
-              booking.mantraOptionName,
+            mantraOptionName: booking.mantraOptionName,
 
             quantity: booking.quantity,
 
-            unitPrice: Number(
-              booking.unitPrice ?? 0,
-            ),
+            unitPrice: Number(booking.unitPrice ?? 0),
 
             // ======================================
             // AMOUNT INFORMATION
             // ======================================
 
-            totalAmount: Number(
-              booking.totalAmount ?? 0,
-            ),
+            totalAmount: Number(booking.totalAmount ?? 0),
 
             originalAmount,
 
@@ -7693,58 +7496,45 @@ export const resolvers = {
             // PAYMENT INFORMATION
             // ======================================
 
-            paymentOrderId:
-              paymentOrder?.id ?? null,
+            paymentOrderId: paymentOrder?.id ?? null,
 
-            paymentStatus:
-              booking.paymentStatus,
+            paymentStatus: booking.paymentStatus,
 
-            paymentOrderStatus:
-              paymentOrder?.status ?? null,
+            paymentOrderStatus: paymentOrder?.status ?? null,
 
-            bookingStatus:
-              booking.bookingStatus,
+            bookingStatus: booking.bookingStatus,
 
-            invoiceNo:
-              paymentLog?.invoiceNo ?? null,
+            invoiceNo: paymentLog?.invoiceNo ?? null,
 
             razorpayOrderId:
               paymentLog?.razorpayOrderId ??
               paymentOrder?.razorpayOrderId ??
               null,
 
-            razorpayPaymentId:
-              paymentLog?.razorpayPaymentId ??
-              null,
+            razorpayPaymentId: paymentLog?.razorpayPaymentId ?? null,
 
-            provider:
-              paymentLog?.provider ?? null,
+            provider: paymentLog?.provider ?? null,
 
             // Successful bank log creation time
             paidAt: isPaid
-              ? paymentLog?.createdAt?.toISOString() ??
-              null
+              ? (paymentLog?.createdAt?.toISOString() ?? null)
               : null,
 
             // ======================================
             // CUSTOMER ADDRESS
             // ======================================
 
-            country:
-              paymentLog?.country ?? null,
+            country: paymentLog?.country ?? null,
 
-            state:
-              paymentLog?.state ?? null,
+            state: paymentLog?.state ?? null,
 
-            city:
-              paymentLog?.city ?? null,
+            city: paymentLog?.city ?? null,
 
             // ======================================
             // PAYMENT PLATFORM
             // ======================================
 
-            platform:
-              paymentLog?.platform ?? null,
+            platform: paymentLog?.platform ?? null,
 
             // ======================================
             // GST INFORMATION
@@ -7756,43 +7546,26 @@ export const resolvers = {
                 : null,
 
             gstRate:
-              paymentLog?.gstRate != null
-                ? Number(paymentLog.gstRate)
-                : null,
+              paymentLog?.gstRate != null ? Number(paymentLog.gstRate) : null,
 
-            cgst:
-              paymentLog?.cgst != null
-                ? Number(paymentLog.cgst)
-                : null,
+            cgst: paymentLog?.cgst != null ? Number(paymentLog.cgst) : null,
 
-            sgst:
-              paymentLog?.sgst != null
-                ? Number(paymentLog.sgst)
-                : null,
+            sgst: paymentLog?.sgst != null ? Number(paymentLog.sgst) : null,
 
-            igst:
-              paymentLog?.igst != null
-                ? Number(paymentLog.igst)
-                : null,
+            igst: paymentLog?.igst != null ? Number(paymentLog.igst) : null,
 
             totalTax:
-              paymentLog?.totalTax != null
-                ? Number(paymentLog.totalTax)
-                : null,
+              paymentLog?.totalTax != null ? Number(paymentLog.totalTax) : null,
 
             // ======================================
             // PAYMENT GATEWAY INFORMATION
             // ======================================
 
             pgCharge:
-              paymentLog?.pgCharge != null
-                ? Number(paymentLog.pgCharge)
-                : null,
+              paymentLog?.pgCharge != null ? Number(paymentLog.pgCharge) : null,
 
             pgTotal:
-              paymentLog?.pgTotal != null
-                ? Number(paymentLog.pgTotal)
-                : null,
+              paymentLog?.pgTotal != null ? Number(paymentLog.pgTotal) : null,
 
             receivableAmount:
               paymentLog?.receivableAmount != null
@@ -7803,9 +7576,7 @@ export const resolvers = {
             // BOOKING DATE
             // ======================================
 
-            bookingDate:
-              booking.createdAt?.toISOString() ??
-              null,
+            bookingDate: booking.createdAt?.toISOString() ?? null,
           };
         });
 
@@ -7827,15 +7598,9 @@ export const resolvers = {
           data,
         };
       } catch (error) {
-        console.error(
-          "getAdminPujaBookingReport error:",
-          error,
-        );
+        console.error("getAdminPujaBookingReport error:", error);
 
-        throw new Error(
-          error.message ||
-          "Failed to fetch puja booking report",
-        );
+        throw new Error(error.message || "Failed to fetch puja booking report");
       }
     },
 
@@ -8202,48 +7967,48 @@ export const resolvers = {
           // Gifts from the new Gift model.
           giftIds.length
             ? prisma.gift.findMany({
-              where: {
-                id: {
-                  in: giftIds,
+                where: {
+                  id: {
+                    in: giftIds,
+                  },
                 },
-              },
-              select: {
-                id: true,
-                name: true,
-                image: true,
-                amount: true,
-              },
-            })
+                select: {
+                  id: true,
+                  name: true,
+                  image: true,
+                  amount: true,
+                },
+              })
             : Promise.resolve([]),
 
           // Users who sent the gifts.
           senderIds.length
             ? prisma.user.findMany({
-              where: {
-                id: {
-                  in: senderIds,
+                where: {
+                  id: {
+                    in: senderIds,
+                  },
                 },
-              },
-              select: {
-                id: true,
-                name: true,
-              },
-            })
+                select: {
+                  id: true,
+                  name: true,
+                },
+              })
             : Promise.resolve([]),
 
           // Astrologers who received the gifts.
           astrologerIds.length
             ? prisma.astrologer.findMany({
-              where: {
-                id: {
-                  in: astrologerIds,
+                where: {
+                  id: {
+                    in: astrologerIds,
+                  },
                 },
-              },
-              select: {
-                id: true,
-                displayName: true,
-              },
-            })
+                select: {
+                  id: true,
+                  displayName: true,
+                },
+              })
             : Promise.resolve([]),
         ]);
 
@@ -9131,6 +8896,225 @@ export const resolvers = {
         })),
         totalCount,
       };
+    },
+    getSubscriptionPlan: async (
+      _,
+      {
+        page = 1,
+        limit = 10,
+        search,
+        isActive,
+        isPopular,
+        quotaPeriod,
+        filter,
+      },
+      { prisma, user },
+    ) => {
+      try {
+        // -----------------------------
+        // AUTH
+        // -----------------------------
+
+        if (!user?.id) {
+          throw new Error("Unauthorized");
+        }
+
+        const staff = await prisma.staff.findUnique({
+          where: {
+            id: user.id,
+          },
+
+          select: {
+            id: true,
+            isActive: true,
+            isDeleted: true,
+          },
+        });
+
+        if (!staff || !staff.isActive || staff.isDeleted) {
+          throw new Error("Staff account is not active");
+        }
+
+        // -----------------------------
+        // PAGINATION
+        // -----------------------------
+
+        if (!Number.isInteger(page) || page < 1) {
+          throw new Error("Invalid page number");
+        }
+
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+          throw new Error("Limit must be between 1 and 100");
+        }
+
+        const skip = (page - 1) * limit;
+
+        // -----------------------------
+        // FILTER
+        // -----------------------------
+
+        const where = {};
+
+        if (typeof isActive === "boolean") {
+          where.isActive = isActive;
+        }
+
+        if (typeof isPopular === "boolean") {
+          where.isPopular = isPopular;
+        }
+
+        if (quotaPeriod) {
+          where.quotaPeriod = quotaPeriod;
+        }
+
+        // -----------------------------
+        // SEARCH
+        // -----------------------------
+
+        if (search?.trim()) {
+          const searchText = search.trim();
+
+          where.OR = [
+            {
+              name: {
+                contains: searchText,
+                mode: "insensitive",
+              },
+            },
+            {
+              code: {
+                contains: searchText,
+                mode: "insensitive",
+              },
+            },
+            {
+              description: {
+                contains: searchText,
+                mode: "insensitive",
+              },
+            },
+          ];
+        }
+
+        // -----------------------------
+        // DATE FILTER
+        // -----------------------------
+
+        const filterDate = filter ? getFilterDate(filter) : null;
+
+        if (filterDate) {
+          where.createdAt = {
+            gte: filterDate,
+          };
+        }
+
+        // -----------------------------
+        // GET SUBSCRIPTION PLANS
+        // -----------------------------
+
+        const [subscriptionPlans, totalCount] = await Promise.all([
+          prisma.subscriptionPlan.findMany({
+            where,
+
+            include: {
+              details: {
+                orderBy: {
+                  sortOrder: "asc",
+                },
+              },
+
+              _count: {
+                select: {
+                  subscriptions: true,
+                },
+              },
+            },
+
+            orderBy: [
+              {
+                sortOrder: "asc",
+              },
+              {
+                createdAt: "desc",
+              },
+              {
+                id: "asc",
+              },
+            ],
+
+            skip,
+            take: limit,
+          }),
+
+          prisma.subscriptionPlan.count({
+            where,
+          }),
+        ]);
+
+        // -----------------------------
+        // RESPONSE
+        // -----------------------------
+
+        return {
+          data: subscriptionPlans.map((plan) => ({
+            id: plan.id,
+
+            name: plan.name,
+
+            code: plan.code,
+
+            description: plan.description,
+
+            price: plan.price,
+
+            currency: plan.currency,
+
+            validityDays: plan.validityDays,
+
+            unlimitedSessions: plan.unlimitedSessions,
+
+            sessionsPerPeriod: plan.sessionsPerPeriod,
+
+            quotaPeriod: plan.quotaPeriod,
+
+            maxMinutesPerSession: plan.maxMinutesPerSession,
+
+            allowedServices: plan.allowedServices,
+
+            badge: plan.badge,
+
+            sortOrder: plan.sortOrder,
+
+            isPopular: plan.isPopular,
+
+            isActive: plan.isActive,
+
+            totalSubscriptions: plan._count.subscriptions,
+
+            details: plan.details.map((detail) => ({
+              ...detail,
+
+              createdAt: detail.createdAt.toISOString(),
+
+              updatedAt: detail.updatedAt.toISOString(),
+            })),
+
+            createdAt: plan.createdAt.toISOString(),
+
+            updatedAt: plan.updatedAt.toISOString(),
+          })),
+
+          totalCount,
+
+          currentPage: page,
+
+          totalPages: Math.ceil(totalCount / limit),
+        };
+      } catch (error) {
+        console.error("getSubscriptionPlan error:", error);
+
+        throw new Error(error.message || "Failed to fetch subscription plans");
+      }
     },
   },
 
@@ -10695,38 +10679,38 @@ export const resolvers = {
             documents: {
               create: [
                 ...(data.documents?.aadhaar ||
-                  application?.kycDetail?.aadhaarImage
+                application?.kycDetail?.aadhaarImage
                   ? [
-                    {
-                      documentType: "AADHAAR",
-                      documentUrl:
-                        data.documents?.aadhaar ||
-                        application?.kycDetail?.aadhaarImage,
-                    },
-                  ]
+                      {
+                        documentType: "AADHAAR",
+                        documentUrl:
+                          data.documents?.aadhaar ||
+                          application?.kycDetail?.aadhaarImage,
+                      },
+                    ]
                   : []),
 
                 ...(data.documents?.panCard || application?.kycDetail?.panImage
                   ? [
-                    {
-                      documentType: "PAN",
-                      documentUrl:
-                        data.documents?.panCard ||
-                        application?.kycDetail?.panImage,
-                    },
-                  ]
+                      {
+                        documentType: "PAN",
+                        documentUrl:
+                          data.documents?.panCard ||
+                          application?.kycDetail?.panImage,
+                      },
+                    ]
                   : []),
 
                 ...(data.documents?.passbook ||
-                  application?.kycDetail?.passbookImage
+                application?.kycDetail?.passbookImage
                   ? [
-                    {
-                      documentType: "PASSBOOK",
-                      documentUrl:
-                        data.documents?.passbook ||
-                        application?.kycDetail?.passbookImage,
-                    },
-                  ]
+                      {
+                        documentType: "PASSBOOK",
+                        documentUrl:
+                          data.documents?.passbook ||
+                          application?.kycDetail?.passbookImage,
+                      },
+                    ]
                   : []),
               ],
             },
@@ -10734,66 +10718,66 @@ export const resolvers = {
             kycDetail:
               data.bankDetails || application?.kycDetail
                 ? {
-                  create: {
-                    accountHolderName:
-                      data.bankDetails?.accountHolderName ||
-                      application?.kycDetail?.accountHolderName ||
-                      "",
+                    create: {
+                      accountHolderName:
+                        data.bankDetails?.accountHolderName ||
+                        application?.kycDetail?.accountHolderName ||
+                        "",
 
-                    accountNumber:
-                      data.bankDetails?.accountNumber ||
-                      application?.kycDetail?.accountNumber ||
-                      "",
+                      accountNumber:
+                        data.bankDetails?.accountNumber ||
+                        application?.kycDetail?.accountNumber ||
+                        "",
 
-                    bankName:
-                      data.bankDetails?.bankName ||
-                      application?.kycDetail?.bankName ||
-                      "",
+                      bankName:
+                        data.bankDetails?.bankName ||
+                        application?.kycDetail?.bankName ||
+                        "",
 
-                    ifsc:
-                      data.bankDetails?.ifscCode ||
-                      application?.kycDetail?.ifsc ||
-                      "",
+                      ifsc:
+                        data.bankDetails?.ifscCode ||
+                        application?.kycDetail?.ifsc ||
+                        "",
 
-                    panNumber:
-                      data.bankDetails?.panCardNumber ||
-                      application?.kycDetail?.panNumber ||
-                      "",
+                      panNumber:
+                        data.bankDetails?.panCardNumber ||
+                        application?.kycDetail?.panNumber ||
+                        "",
 
-                    branchName:
-                      data.bankDetails?.branchName ||
-                      application?.kycDetail?.branchName ||
-                      "",
+                      branchName:
+                        data.bankDetails?.branchName ||
+                        application?.kycDetail?.branchName ||
+                        "",
 
-                    status:
-                      data.bankDetails?.status ||
-                      application?.kycDetail?.status ||
-                      "VERIFIED",
+                      status:
+                        data.bankDetails?.status ||
+                        application?.kycDetail?.status ||
+                        "VERIFIED",
 
-                    aadhaarImage:
-                      data.documents?.aadhaar ||
-                      application?.kycDetail?.aadhaarImage ||
-                      null,
+                      aadhaarImage:
+                        data.documents?.aadhaar ||
+                        application?.kycDetail?.aadhaarImage ||
+                        null,
 
-                    panImage:
-                      data.documents?.panCard ||
-                      application?.kycDetail?.panImage ||
-                      null,
+                      panImage:
+                        data.documents?.panCard ||
+                        application?.kycDetail?.panImage ||
+                        null,
 
-                    passbookImage:
-                      data.documents?.passbook ||
-                      application?.kycDetail?.passbookImage ||
-                      null,
+                      passbookImage:
+                        data.documents?.passbook ||
+                        application?.kycDetail?.passbookImage ||
+                        null,
 
-                    ...(data.applicationId && {
-                      application: {
-                        connect: {
-                          id: data.applicationId,
+                      ...(data.applicationId && {
+                        application: {
+                          connect: {
+                            id: data.applicationId,
+                          },
                         },
-                      },
-                    }),
-                  },
-                }
+                      }),
+                    },
+                  }
                 : undefined,
 
             // optional audit
@@ -10883,100 +10867,100 @@ export const resolvers = {
             // ADDRESS
             addresses: data.address
               ? {
-                deleteMany: {},
+                  deleteMany: {},
 
-                create: {
-                  street: data.address.street,
-                  city: data.address.city,
-                  state: data.address.state,
-                  country: data.address.country,
-                  pincode: data.address.pincode,
-                },
-              }
+                  create: {
+                    street: data.address.street,
+                    city: data.address.city,
+                    state: data.address.state,
+                    country: data.address.country,
+                    pincode: data.address.pincode,
+                  },
+                }
               : undefined,
 
             // KYC
             kycDetail:
               data.bankDetails || data.documents
                 ? {
-                  upsert: {
-                    create: {
-                      accountHolderName: data.bankDetails?.accountHolderName,
+                    upsert: {
+                      create: {
+                        accountHolderName: data.bankDetails?.accountHolderName,
 
-                      accountNumber: data.bankDetails?.accountNumber,
+                        accountNumber: data.bankDetails?.accountNumber,
 
-                      bankName: data.bankDetails?.bankName,
+                        bankName: data.bankDetails?.bankName,
 
-                      ifsc: data.bankDetails?.ifscCode,
+                        ifsc: data.bankDetails?.ifscCode,
 
-                      branchName: data.bankDetails?.branchName,
+                        branchName: data.bankDetails?.branchName,
 
-                      panNumber: data.bankDetails?.panCardNumber,
+                        panNumber: data.bankDetails?.panCardNumber,
 
-                      aadhaarImage: data.documents?.aadhaar,
+                        aadhaarImage: data.documents?.aadhaar,
 
-                      panImage: data.documents?.panCard,
+                        panImage: data.documents?.panCard,
 
-                      passbookImage: data.documents?.passbook,
+                        passbookImage: data.documents?.passbook,
+                      },
+
+                      update: {
+                        accountHolderName:
+                          data.bankDetails?.accountHolderName ??
+                          existing.kycDetail?.accountHolderName,
+
+                        accountNumber:
+                          data.bankDetails?.accountNumber ??
+                          existing.kycDetail?.accountNumber,
+
+                        bankName:
+                          data.bankDetails?.bankName ??
+                          existing.kycDetail?.bankName,
+
+                        ifsc:
+                          data.bankDetails?.ifscCode ??
+                          existing.kycDetail?.ifsc,
+
+                        branchName:
+                          data.bankDetails?.branchName ??
+                          existing.kycDetail?.branchName,
+
+                        panNumber:
+                          data.bankDetails?.panCardNumber ??
+                          existing.kycDetail?.panNumber,
+
+                        aadhaarImage:
+                          data.documents?.aadhaar ??
+                          existing.kycDetail?.aadhaarImage,
+
+                        panImage:
+                          data.documents?.panCard ??
+                          existing.kycDetail?.panImage,
+
+                        passbookImage:
+                          data.documents?.passbook ??
+                          existing.kycDetail?.passbookImage,
+                      },
                     },
-
-                    update: {
-                      accountHolderName:
-                        data.bankDetails?.accountHolderName ??
-                        existing.kycDetail?.accountHolderName,
-
-                      accountNumber:
-                        data.bankDetails?.accountNumber ??
-                        existing.kycDetail?.accountNumber,
-
-                      bankName:
-                        data.bankDetails?.bankName ??
-                        existing.kycDetail?.bankName,
-
-                      ifsc:
-                        data.bankDetails?.ifscCode ??
-                        existing.kycDetail?.ifsc,
-
-                      branchName:
-                        data.bankDetails?.branchName ??
-                        existing.kycDetail?.branchName,
-
-                      panNumber:
-                        data.bankDetails?.panCardNumber ??
-                        existing.kycDetail?.panNumber,
-
-                      aadhaarImage:
-                        data.documents?.aadhaar ??
-                        existing.kycDetail?.aadhaarImage,
-
-                      panImage:
-                        data.documents?.panCard ??
-                        existing.kycDetail?.panImage,
-
-                      passbookImage:
-                        data.documents?.passbook ??
-                        existing.kycDetail?.passbookImage,
-                    },
-                  },
-                }
+                  }
                 : undefined,
 
             pricing: data.pricing?.length
               ? {
-                deleteMany: {},
+                  deleteMany: {},
 
-                create: data.pricing
-                  .filter((p) => p.isActive)
-                  .map((item) => ({
-                    type: item.type,
-                    price: Number(item.price),
-                    offerPrice: item.offerPrice
-                      ? Number(item.offerPrice)
-                      : null,
-                    commissionPercent: Number(item.commissionPercent) || 0,
-                    isActive: true,
-                  })),
-              }
+                  create: data.pricing
+                    .filter((p) => p.isActive)
+                    .map((item) => ({
+                      type: item.type,
+                      price: Number(item.price),
+                      offerPrice: item.offerPrice
+                        ? Number(item.offerPrice)
+                        : null,
+                      commissionPercent: Number(item.commissionPercent) || 0,
+                      isActive: true,
+                    })),
+                }
               : undefined,
           },
 
@@ -14080,10 +14064,9 @@ export const resolvers = {
     updateKundaliProduct: async (_, args) => {
       const { id, ...updateData } = args;
 
-      const existingProduct =
-        await prisma.kundaliProduct.findUnique({
-          where: { id },
-        });
+      const existingProduct = await prisma.kundaliProduct.findUnique({
+        where: { id },
+      });
 
       if (!existingProduct) {
         throw new Error("Kundali product not found");
@@ -14101,295 +14084,753 @@ export const resolvers = {
     },
 
     createSubscriptionPlan: async (_, { input }, context) => {
-  try {
-    const { prisma, user } = context;
+      try {
+        const { prisma, user } = context;
 
-    // -----------------------------
-    // AUTH
-    // -----------------------------
+        // -----------------------------
+        // AUTH
+        // -----------------------------
 
-    if (!user?.id) {
-      throw new Error("Unauthorized");
-    }
+        if (!user?.id) {
+          throw new Error("Unauthorized");
+        }
 
-    // -----------------------------
-    // ADMIN / STAFF
-    // -----------------------------
+        // -----------------------------
+        // ADMIN / STAFF
+        // -----------------------------
 
-    const staff = await prisma.staff.findUnique({
-      where: {
-        id: user.id,
-      },
+        const staff = await prisma.staff.findUnique({
+          where: {
+            id: user.id,
+          },
 
-      select: {
-        id: true,
-        name: true,
-        isActive: true,
-        isDeleted: true,
-      },
-    });
+          select: {
+            id: true,
+            name: true,
+            isActive: true,
+            isDeleted: true,
+          },
+        });
 
-    if (!staff || !staff.isActive || staff.isDeleted) {
-      throw new Error("Staff account is not active");
-    }
+        if (!staff || !staff.isActive || staff.isDeleted) {
+          throw new Error("Staff account is not active");
+        }
 
-    // -----------------------------
-    // GET INPUT
-    // -----------------------------
+        // -----------------------------
+        // GET INPUT
+        // -----------------------------
 
-    const {
-      name,
-      code,
-      description,
-      price,
-      currency = "INR",
-      validityDays,
-      unlimitedSessions = false,
-      sessionsPerPeriod,
-      quotaPeriod = "LIFETIME",
-      maxMinutesPerSession,
-      allowedServices = ["CHAT", "CALL"],
-      badge,
-      sortOrder = 0,
-      isPopular = false,
-      isActive = true,
-    } = input;
+        const {
+          name,
+          code,
+          description,
+          price,
+          currency = "INR",
+          validityDays,
+          unlimitedSessions = false,
+          sessionsPerPeriod,
+          quotaPeriod = "LIFETIME",
+          maxMinutesPerSession,
+          allowedServices = ["CHAT", "CALL"],
+          badge,
+          sortOrder = 0,
+          isPopular = false,
+          isActive = true,
+        } = input;
 
-    // -----------------------------
-    // BASIC VALIDATION
-    // -----------------------------
+        // -----------------------------
+        // BASIC VALIDATION
+        // -----------------------------
 
-    if (!name?.trim()) {
-      throw new Error("Subscription plan name is required");
-    }
+        if (!name?.trim()) {
+          throw new Error("Subscription plan name is required");
+        }
 
-    if (!code?.trim()) {
-      throw new Error("Subscription plan code is required");
-    }
+        if (!code?.trim()) {
+          throw new Error("Subscription plan code is required");
+        }
 
-    const planName = name.trim();
+        const planName = name.trim();
 
-    const planCode = code
-      .trim()
-      .toUpperCase()
-      .replace(/\s+/g, "_");
+        const planCode = code.trim().toUpperCase().replace(/\s+/g, "_");
 
-    if (!/^[A-Z0-9_-]+$/.test(planCode)) {
-      throw new Error("Invalid subscription plan code");
-    }
+        if (!/^[A-Z0-9_-]+$/.test(planCode)) {
+          throw new Error("Invalid subscription plan code");
+        }
 
-    // -----------------------------
-    // PRICE VALIDATION
-    // -----------------------------
+        // -----------------------------
+        // PRICE VALIDATION
+        // -----------------------------
 
-    const planPrice = Number(price);
+        const planPrice = Number(price);
 
-    if (
-      price == null ||
-      !Number.isFinite(planPrice) ||
-      planPrice < 0
-    ) {
-      throw new Error("Subscription price must be zero or greater");
-    }
+        if (price == null || !Number.isFinite(planPrice) || planPrice < 0) {
+          throw new Error("Subscription price must be zero or greater");
+        }
 
-    const planCurrency = currency?.trim().toUpperCase();
+        const planCurrency = currency?.trim().toUpperCase();
 
-    if (!planCurrency || !/^[A-Z]{3}$/.test(planCurrency)) {
-      throw new Error("Invalid currency");
-    }
+        if (!planCurrency || !/^[A-Z]{3}$/.test(planCurrency)) {
+          throw new Error("Invalid currency");
+        }
 
-    // -----------------------------
-    // VALIDITY VALIDATION
-    // -----------------------------
+        // -----------------------------
+        // VALIDITY VALIDATION
+        // -----------------------------
 
-    const planValidityDays = Number(validityDays);
+        const planValidityDays = Number(validityDays);
 
-    if (
-      !Number.isInteger(planValidityDays) ||
-      planValidityDays < 1
-    ) {
-      throw new Error("Validity must be at least 1 day");
-    }
+        if (!Number.isInteger(planValidityDays) || planValidityDays < 1) {
+          throw new Error("Validity must be at least 1 day");
+        }
 
-    // -----------------------------
-    // QUOTA PERIOD VALIDATION
-    // -----------------------------
+        // -----------------------------
+        // QUOTA PERIOD VALIDATION
+        // -----------------------------
 
-    const validQuotaPeriods = ["LIFETIME", "MONTHLY"];
+        const validQuotaPeriods = ["LIFETIME", "MONTHLY"];
 
-    if (!validQuotaPeriods.includes(quotaPeriod)) {
-      throw new Error("Invalid subscription quota period");
-    }
+        if (!validQuotaPeriods.includes(quotaPeriod)) {
+          throw new Error("Invalid subscription quota period");
+        }
 
-    // -----------------------------
-    // SESSION LIMIT VALIDATION
-    // -----------------------------
+        // -----------------------------
+        // SESSION LIMIT VALIDATION
+        // -----------------------------
 
-    let sessionLimit = null;
+        let sessionLimit = null;
 
-    if (!unlimitedSessions) {
-      sessionLimit = Number(sessionsPerPeriod);
+        if (!unlimitedSessions) {
+          sessionLimit = Number(sessionsPerPeriod);
 
-      if (
-        sessionsPerPeriod == null ||
-        !Number.isInteger(sessionLimit) ||
-        sessionLimit < 1
-      ) {
-        throw new Error(
-          "Sessions per period must be at least 1 for limited subscription plans",
+          if (
+            sessionsPerPeriod == null ||
+            !Number.isInteger(sessionLimit) ||
+            sessionLimit < 1
+          ) {
+            throw new Error(
+              "Sessions per period must be at least 1 for limited subscription plans",
+            );
+          }
+        }
+
+        // -----------------------------
+        // SESSION DURATION VALIDATION
+        // -----------------------------
+
+        const maxSessionMinutes = Number(maxMinutesPerSession);
+
+        if (!Number.isInteger(maxSessionMinutes) || maxSessionMinutes < 1) {
+          throw new Error("Maximum minutes per session must be at least 1");
+        }
+
+        // -----------------------------
+        // ALLOWED SERVICES VALIDATION
+        // -----------------------------
+
+        const validServices = ["CHAT", "CALL"];
+
+        if (!Array.isArray(allowedServices) || allowedServices.length === 0) {
+          throw new Error("At least one consultation service is required");
+        }
+
+        const services = [
+          ...new Set(
+            allowedServices.map((service) => service.trim().toUpperCase()),
+          ),
+        ];
+
+        const invalidServices = services.filter(
+          (service) => !validServices.includes(service),
         );
-      }
-    }
 
-    // -----------------------------
-    // SESSION DURATION VALIDATION
-    // -----------------------------
+        if (invalidServices.length > 0) {
+          throw new Error(
+            `Invalid consultation services: ${invalidServices.join(", ")}`,
+          );
+        }
 
-    const maxSessionMinutes = Number(maxMinutesPerSession);
+        // -----------------------------
+        // SORT ORDER VALIDATION
+        // -----------------------------
 
-    if (
-      !Number.isInteger(maxSessionMinutes) ||
-      maxSessionMinutes < 1
-    ) {
-      throw new Error(
-        "Maximum minutes per session must be at least 1",
-      );
-    }
+        const planSortOrder = Number(sortOrder);
 
-    // -----------------------------
-    // ALLOWED SERVICES VALIDATION
-    // -----------------------------
+        if (!Number.isInteger(planSortOrder) || planSortOrder < 0) {
+          throw new Error("Sort order must be a non-negative integer");
+        }
 
-    const validServices = ["CHAT", "CALL"];
+        // -----------------------------
+        // CHECK EXISTING SUBSCRIPTION
+        // -----------------------------
 
-    if (
-      !Array.isArray(allowedServices) ||
-      allowedServices.length === 0
-    ) {
-      throw new Error(
-        "At least one consultation service is required",
-      );
-    }
+        const existingPlan = await prisma.subscriptionPlan.findUnique({
+          where: {
+            code: planCode,
+          },
+        });
 
-    const services = [
-      ...new Set(
-        allowedServices.map((service) =>
-          service.trim().toUpperCase(),
-        ),
-      ),
-    ];
+        if (existingPlan) {
+          throw new Error("Subscription plan with this code already exists");
+        }
 
-    const invalidServices = services.filter(
-      (service) => !validServices.includes(service),
-    );
+        // -----------------------------
+        // CREATE SUBSCRIPTION PLAN
+        // -----------------------------
 
-    if (invalidServices.length > 0) {
-      throw new Error(
-        `Invalid consultation services: ${invalidServices.join(", ")}`,
-      );
-    }
+        const subscriptionPlan = await prisma.subscriptionPlan.create({
+          data: {
+            name: planName,
 
-    // -----------------------------
-    // SORT ORDER VALIDATION
-    // -----------------------------
+            code: planCode,
 
-    const planSortOrder = Number(sortOrder);
+            description: description?.trim() || null,
 
-    if (
-      !Number.isInteger(planSortOrder) ||
-      planSortOrder < 0
-    ) {
-      throw new Error(
-        "Sort order must be a non-negative integer",
-      );
-    }
+            price: planPrice,
 
-    // -----------------------------
-    // CHECK EXISTING SUBSCRIPTION
-    // -----------------------------
+            currency: planCurrency,
 
-    const existingPlan =
-      await prisma.subscriptionPlan.findUnique({
-        where: {
-          code: planCode,
-        },
-      });
+            validityDays: planValidityDays,
 
-    if (existingPlan) {
-      throw new Error(
-        "Subscription plan with this code already exists",
-      );
-    }
+            unlimitedSessions,
 
-    // -----------------------------
-    // CREATE SUBSCRIPTION PLAN
-    // -----------------------------
+            sessionsPerPeriod: sessionLimit,
 
-    const subscriptionPlan =
-      await prisma.subscriptionPlan.create({
-        data: {
-          name: planName,
+            quotaPeriod,
 
-          code: planCode,
+            maxMinutesPerSession: maxSessionMinutes,
 
-          description: description?.trim() || null,
+            allowedServices: services,
 
-          price: planPrice,
+            badge: badge?.trim() || null,
 
-          currency: planCurrency,
+            sortOrder: planSortOrder,
 
-          validityDays: planValidityDays,
+            isPopular,
 
-          unlimitedSessions,
+            isActive,
+          },
 
-          sessionsPerPeriod: sessionLimit,
-
-          quotaPeriod,
-
-          maxMinutesPerSession: maxSessionMinutes,
-
-          allowedServices: services,
-
-          badge: badge?.trim() || null,
-
-          sortOrder: planSortOrder,
-
-          isPopular,
-
-          isActive,
-        },
-
-        include: {
-          details: {
-            orderBy: {
-              sortOrder: "asc",
+          include: {
+            details: {
+              orderBy: {
+                sortOrder: "asc",
+              },
             },
           },
-        },
-      });
+        });
 
-    return subscriptionPlan;
-  } catch (error) {
-    console.error("createSubscriptionPlan error:", error);
+        return subscriptionPlan;
+      } catch (error) {
+        console.error("createSubscriptionPlan error:", error);
 
-    if (error.code === "P2002") {
-      throw new Error(
-        "Subscription plan with this code already exists",
-      );
-    }
+        if (error.code === "P2002") {
+          throw new Error("Subscription plan with this code already exists");
+        }
 
-    throw new Error(
-      error.message || "Failed to create subscription plan",
-    );
-  }
-},
+        throw new Error(error.message || "Failed to create subscription plan");
+      }
+    },
+
+    updateSubscriptionPlan: async (_, { id, input }, context) => {
+      try {
+        const { prisma, user } = context;
+
+        // -----------------------------
+        // AUTH
+        // -----------------------------
+
+        if (!user?.id) {
+          throw new Error("Unauthorized");
+        }
+
+        // -----------------------------
+        // ADMIN / STAFF
+        // -----------------------------
+
+        const staff = await prisma.staff.findUnique({
+          where: {
+            id: user.id,
+          },
+
+          select: {
+            id: true,
+            name: true,
+            isActive: true,
+            isDeleted: true,
+          },
+        });
+
+        if (!staff || !staff.isActive || staff.isDeleted) {
+          throw new Error("Staff account is not active");
+        }
+
+        // -----------------------------
+        // VALIDATION
+        // -----------------------------
+
+        if (!id) {
+          throw new Error("Subscription plan ID is required");
+        }
+
+        // -----------------------------
+        // GET EXISTING PLAN
+        // -----------------------------
+
+        const existingPlan = await prisma.subscriptionPlan.findUnique({
+          where: {
+            id,
+          },
+        });
+
+        if (!existingPlan) {
+          throw new Error("Subscription plan not found");
+        }
+
+        // -----------------------------
+        // GET INPUT
+        // -----------------------------
+
+        const {
+          name,
+          code,
+          description,
+          price,
+          currency,
+          validityDays,
+          unlimitedSessions,
+          sessionsPerPeriod,
+          quotaPeriod,
+          maxMinutesPerSession,
+          allowedServices,
+          badge,
+          sortOrder,
+          isPopular,
+          isActive,
+        } = input;
+
+        const updateData = {};
+
+        // -----------------------------
+        // NAME
+        // -----------------------------
+
+        if (name !== undefined) {
+          if (!name?.trim()) {
+            throw new Error("Subscription plan name is required");
+          }
+
+          updateData.name = name.trim();
+        }
+
+        // -----------------------------
+        // CODE
+        // -----------------------------
+
+        if (code !== undefined) {
+          if (!code?.trim()) {
+            throw new Error("Subscription plan code is required");
+          }
+
+          const planCode = code.trim().toUpperCase().replace(/\s+/g, "_");
+
+          if (!/^[A-Z0-9_-]+$/.test(planCode)) {
+            throw new Error("Invalid subscription plan code");
+          }
+
+          const duplicatePlan = await prisma.subscriptionPlan.findFirst({
+            where: {
+              code: planCode,
+
+              id: {
+                not: id,
+              },
+            },
+          });
+
+          if (duplicatePlan) {
+            throw new Error("Subscription plan with this code already exists");
+          }
+
+          updateData.code = planCode;
+        }
+
+        // -----------------------------
+        // DESCRIPTION
+        // -----------------------------
+
+        if (description !== undefined) {
+          updateData.description = description?.trim() || null;
+        }
+
+        // -----------------------------
+        // PRICE
+        // -----------------------------
+
+        if (price !== undefined) {
+          const planPrice = Number(price);
+
+          if (price === null || !Number.isFinite(planPrice) || planPrice < 0) {
+            throw new Error("Subscription price must be zero or greater");
+          }
+
+          updateData.price = planPrice;
+        }
+
+        // -----------------------------
+        // CURRENCY
+        // -----------------------------
+
+        if (currency !== undefined) {
+          const planCurrency = currency?.trim().toUpperCase();
+
+          if (!planCurrency || !/^[A-Z]{3}$/.test(planCurrency)) {
+            throw new Error("Invalid currency");
+          }
+
+          updateData.currency = planCurrency;
+        }
+
+        // -----------------------------
+        // VALIDITY DAYS
+        // -----------------------------
+
+        if (validityDays !== undefined) {
+          const days = Number(validityDays);
+
+          if (!Number.isInteger(days) || days < 1) {
+            throw new Error("Validity must be at least 1 day");
+          }
+
+          updateData.validityDays = days;
+        }
+
+        // -----------------------------
+        // UNLIMITED SESSIONS
+        // -----------------------------
+
+        if (unlimitedSessions !== undefined) {
+          if (typeof unlimitedSessions !== "boolean") {
+            throw new Error("Invalid unlimited sessions value");
+          }
+
+          updateData.unlimitedSessions = unlimitedSessions;
+        }
+
+        const finalUnlimitedSessions =
+          unlimitedSessions !== undefined
+            ? unlimitedSessions
+            : existingPlan.unlimitedSessions;
+
+        // -----------------------------
+        // SESSIONS PER PERIOD
+        // -----------------------------
+
+        if (finalUnlimitedSessions) {
+          updateData.sessionsPerPeriod = null;
+        } else {
+          const finalSessionsPerPeriod =
+            sessionsPerPeriod !== undefined
+              ? sessionsPerPeriod
+              : existingPlan.sessionsPerPeriod;
+
+          if (
+            finalSessionsPerPeriod == null ||
+            !Number.isInteger(finalSessionsPerPeriod) ||
+            finalSessionsPerPeriod < 1
+          ) {
+            throw new Error(
+              "Sessions per period must be at least 1 for limited subscription plans",
+            );
+          }
+
+          updateData.sessionsPerPeriod = finalSessionsPerPeriod;
+        }
+
+        // -----------------------------
+        // QUOTA PERIOD
+        // -----------------------------
+
+        if (quotaPeriod !== undefined) {
+          const validQuotaPeriods = ["LIFETIME", "MONTHLY"];
+
+          if (!validQuotaPeriods.includes(quotaPeriod)) {
+            throw new Error("Invalid subscription quota period");
+          }
+
+          updateData.quotaPeriod = quotaPeriod;
+        }
+
+        // -----------------------------
+        // MAXIMUM SESSION DURATION
+        // -----------------------------
+
+        if (maxMinutesPerSession !== undefined) {
+          const minutes = Number(maxMinutesPerSession);
+
+          if (!Number.isInteger(minutes) || minutes < 1) {
+            throw new Error("Maximum minutes per session must be at least 1");
+          }
+
+          updateData.maxMinutesPerSession = minutes;
+        }
+
+        // -----------------------------
+        // ALLOWED SERVICES
+        // -----------------------------
+
+        if (allowedServices !== undefined) {
+          const validServices = ["CHAT", "CALL"];
+
+          if (!Array.isArray(allowedServices) || allowedServices.length === 0) {
+            throw new Error("At least one consultation service is required");
+          }
+
+          const services = [
+            ...new Set(
+              allowedServices.map((service) => service.trim().toUpperCase()),
+            ),
+          ];
+
+          const invalidServices = services.filter(
+            (service) => !validServices.includes(service),
+          );
+
+          if (invalidServices.length > 0) {
+            throw new Error(
+              `Invalid consultation services: ${invalidServices.join(", ")}`,
+            );
+          }
+
+          updateData.allowedServices = services;
+        }
+
+        // -----------------------------
+        // BADGE
+        // -----------------------------
+
+        if (badge !== undefined) {
+          updateData.badge = badge?.trim() || null;
+        }
+
+        // -----------------------------
+        // SORT ORDER
+        // -----------------------------
+
+        if (sortOrder !== undefined) {
+          const order = Number(sortOrder);
+
+          if (sortOrder === null || !Number.isInteger(order) || order < 0) {
+            throw new Error("Invalid sort order");
+          }
+
+          updateData.sortOrder = order;
+        }
+
+        // -----------------------------
+        // POPULAR STATUS
+        // -----------------------------
+
+        if (isPopular !== undefined) {
+          if (typeof isPopular !== "boolean") {
+            throw new Error("Invalid popular status");
+          }
+
+          updateData.isPopular = isPopular;
+        }
+
+        // -----------------------------
+        // ACTIVE STATUS
+        // -----------------------------
+
+        if (isActive !== undefined) {
+          if (typeof isActive !== "boolean") {
+            throw new Error("Invalid active status");
+          }
+
+          updateData.isActive = isActive;
+        }
+
+        // -----------------------------
+        // UPDATE SUBSCRIPTION PLAN
+        // -----------------------------
+
+        const subscriptionPlan = await prisma.subscriptionPlan.update({
+          where: {
+            id,
+          },
+
+          data: updateData,
+
+          include: {
+            details: {
+              orderBy: {
+                sortOrder: "asc",
+              },
+            },
+
+            _count: {
+              select: {
+                subscriptions: true,
+              },
+            },
+          },
+        });
+
+        return {
+          ...subscriptionPlan,
+
+          totalSubscriptions: subscriptionPlan._count.subscriptions,
+
+          details: subscriptionPlan.details.map((detail) => ({
+            ...detail,
+
+            createdAt: detail.createdAt.toISOString(),
+
+            updatedAt: detail.updatedAt.toISOString(),
+          })),
+
+          createdAt: subscriptionPlan.createdAt.toISOString(),
+
+          updatedAt: subscriptionPlan.updatedAt.toISOString(),
+        };
+      } catch (error) {
+        console.error("updateSubscriptionPlan error:", error);
+
+        if (error.code === "P2002") {
+          throw new Error("Subscription plan with this code already exists");
+        }
+
+        if (error.code === "P2025") {
+          throw new Error("Subscription plan not found");
+        }
+
+        throw new Error(error.message || "Failed to update subscription plan");
+      }
+    },
+
+    deleteSubscriptionPlan: async (_, { id }, context) => {
+      try {
+        const { prisma, user } = context;
+
+        // -----------------------------
+        // AUTH
+        // -----------------------------
+
+        if (!user?.id) {
+          throw new Error("Unauthorized");
+        }
+
+        // -----------------------------
+        // ADMIN / STAFF
+        // -----------------------------
+
+        const staff = await prisma.staff.findUnique({
+          where: {
+            id: user.id,
+          },
+
+          select: {
+            id: true,
+            name: true,
+            isActive: true,
+            isDeleted: true,
+          },
+        });
+
+        if (!staff || !staff.isActive || staff.isDeleted) {
+          throw new Error("Staff account is not active");
+        }
+
+        // -----------------------------
+        // VALIDATION
+        // -----------------------------
+
+        if (!id) {
+          throw new Error("Subscription plan ID is required");
+        }
+
+        // -----------------------------
+        // DELETE TRANSACTION
+        // -----------------------------
+
+        return await prisma.$transaction(async (tx) => {
+          // -----------------------------
+          // GET SUBSCRIPTION PLAN
+          // -----------------------------
+
+          const subscriptionPlan = await tx.subscriptionPlan.findUnique({
+            where: {
+              id,
+            },
+
+            include: {
+              _count: {
+                select: {
+                  subscriptions: true,
+                },
+              },
+            },
+          });
+
+          if (!subscriptionPlan) {
+            throw new Error("Subscription plan not found");
+          }
+
+          // -----------------------------
+          // CHECK PURCHASED SUBSCRIPTIONS
+          // -----------------------------
+
+          if (subscriptionPlan._count.subscriptions > 0) {
+            throw new Error(
+              "This subscription plan has associated user subscriptions and cannot be deleted. Please deactivate the plan instead.",
+            );
+          }
+
+          // -----------------------------
+          // DELETE SUBSCRIPTION PLAN
+          // -----------------------------
+
+          await tx.subscriptionPlan.delete({
+            where: {
+              id,
+            },
+          });
+
+          // -----------------------------
+          // RESPONSE
+          // -----------------------------
+
+          return {
+            success: true,
+
+            message: "Subscription plan deleted successfully",
+
+            id,
+          };
+        });
+      } catch (error) {
+        console.error("deleteSubscriptionPlan error:", error);
+
+        if (error.code === "P2003") {
+          throw new Error(
+            "Subscription plan has associated records and cannot be deleted",
+          );
+        }
+
+        if (error.code === "P2025") {
+          throw new Error("Subscription plan not found");
+        }
+
+        throw new Error(error.message || "Failed to delete subscription plan");
+      }
+    },
 
     // DELETE
     deleteKundaliProduct: async (_, { id }) => {
-      const existingProduct =
-        await prisma.kundaliProduct.findUnique({
-          where: { id },
-        });
+      const existingProduct = await prisma.kundaliProduct.findUnique({
+        where: { id },
+      });
 
       if (!existingProduct) {
         throw new Error("Kundali product not found");
@@ -14404,7 +14845,7 @@ export const resolvers = {
 
       if (bookingCount > 0) {
         throw new Error(
-          "This product has existing bookings. Deactivate it instead of deleting."
+          "This product has existing bookings. Deactivate it instead of deleting.",
         );
       }
 
@@ -14414,7 +14855,6 @@ export const resolvers = {
 
       return true;
     },
-
   },
 
   Blog: {
