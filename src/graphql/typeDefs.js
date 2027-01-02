@@ -733,6 +733,10 @@ const typeDefs = gql`
     astrologerId: ID!
     price: Float!
   }
+    input SubscriptionPlanAstrologerInput {
+  astrologerId: ID!
+  price: Float!
+}
   input CreateCategoryInput {
     name: String!
   }
@@ -3309,8 +3313,17 @@ const typeDefs = gql`
     id: ID!
   }
 
+  type SubscriptionPlanAstrologer {
+  id: ID!
+  price: Float!
+  astrologer: Astrologer!
+}
+
   #-----END SUBSCRIPTION----------
   type Query {
+    getSubscriptionPlanAstrologers(
+    planId: ID!
+  ): [SubscriptionPlanAstrologer!]!
     getLanguages: [Language!]!
     getHealingEnquiries(
       search: String
@@ -3960,6 +3973,10 @@ const typeDefs = gql`
       serviceId: ID!
       astrologers: [ServiceAstrologerInput!]!
     ): Boolean!
+      saveSubscriptionPlanAstrologers(
+    planId: ID!
+    astrologers: [SubscriptionPlanAstrologerInput!]!
+  ): Boolean!
     updateUserStatus(
       userId: ID!
       isActive: Boolean!

@@ -9116,6 +9116,29 @@ export const resolvers = {
         throw new Error(error.message || "Failed to fetch subscription plans");
       }
     },
+
+    getSubscriptionPlanAstrologers: async (
+  _,
+  { planId },
+  { prisma },
+) => {
+  return await prisma.subscriptionPlanAstrologer.findMany({
+    where: {
+      planId,
+    },
+    include: {
+      astrologer: {
+        select: {
+          id: true,
+          displayName: true,
+          profilePic: true,
+          experience: true,
+          rating: true,
+        },
+      },
+    },
+  });
+},
   },
 
   // **********************************************START MUTATION**********************************
@@ -14855,6 +14878,33 @@ export const resolvers = {
 
       return true;
     },
+    saveSubscriptionPlanAstrologers: async (
+  _,
+  { planId, astrologers },
+  { prisma },
+) => {
+  await prisma.$transaction(async (tx) => {
+    // Delete existing mappings
+    await tx.subscriptionPlanAstrologer.deleteMany({
+      where: {
+        planId,
+      },
+    });
+
+    // Create new mappings
+    if (astrologers.length > 0) {
+      await tx.subscriptionPlanAstrologer.createMany({
+        data: astrologers.map((a) => ({
+          planId,
+          astrologerId: a.astrologerId,
+          price: Number(a.price),
+        })),
+      });
+    }
+  });
+
+  return true;
+},
   },
 
   Blog: {
