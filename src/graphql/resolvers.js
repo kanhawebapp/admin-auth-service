@@ -14100,6 +14100,290 @@ export const resolvers = {
       };
     },
 
+    createSubscriptionPlan: async (_, { input }, context) => {
+  try {
+    const { prisma, user } = context;
+
+    // -----------------------------
+    // AUTH
+    // -----------------------------
+
+    if (!user?.id) {
+      throw new Error("Unauthorized");
+    }
+
+    // -----------------------------
+    // ADMIN / STAFF
+    // -----------------------------
+
+    const staff = await prisma.staff.findUnique({
+      where: {
+        id: user.id,
+      },
+
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+        isDeleted: true,
+      },
+    });
+
+    if (!staff || !staff.isActive || staff.isDeleted) {
+      throw new Error("Staff account is not active");
+    }
+
+    // -----------------------------
+    // GET INPUT
+    // -----------------------------
+
+    const {
+      name,
+      code,
+      description,
+      price,
+      currency = "INR",
+      validityDays,
+      unlimitedSessions = false,
+      sessionsPerPeriod,
+      quotaPeriod = "LIFETIME",
+      maxMinutesPerSession,
+      allowedServices = ["CHAT", "CALL"],
+      badge,
+      sortOrder = 0,
+      isPopular = false,
+      isActive = true,
+    } = input;
+
+    // -----------------------------
+    // BASIC VALIDATION
+    // -----------------------------
+
+    if (!name?.trim()) {
+      throw new Error("Subscription plan name is required");
+    }
+
+    if (!code?.trim()) {
+      throw new Error("Subscription plan code is required");
+    }
+
+    const planName = name.trim();
+
+    const planCode = code
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, "_");
+
+    if (!/^[A-Z0-9_-]+$/.test(planCode)) {
+      throw new Error("Invalid subscription plan code");
+    }
+
+    // -----------------------------
+    // PRICE VALIDATION
+    // -----------------------------
+
+    const planPrice = Number(price);
+
+    if (
+      price == null ||
+      !Number.isFinite(planPrice) ||
+      planPrice < 0
+    ) {
+      throw new Error("Subscription price must be zero or greater");
+    }
+
+    const planCurrency = currency?.trim().toUpperCase();
+
+    if (!planCurrency || !/^[A-Z]{3}$/.test(planCurrency)) {
+      throw new Error("Invalid currency");
+    }
+
+    // -----------------------------
+    // VALIDITY VALIDATION
+    // -----------------------------
+
+    const planValidityDays = Number(validityDays);
+
+    if (
+      !Number.isInteger(planValidityDays) ||
+      planValidityDays < 1
+    ) {
+      throw new Error("Validity must be at least 1 day");
+    }
+
+    // -----------------------------
+    // QUOTA PERIOD VALIDATION
+    // -----------------------------
+
+    const validQuotaPeriods = ["LIFETIME", "MONTHLY"];
+
+    if (!validQuotaPeriods.includes(quotaPeriod)) {
+      throw new Error("Invalid subscription quota period");
+    }
+
+    // -----------------------------
+    // SESSION LIMIT VALIDATION
+    // -----------------------------
+
+    let sessionLimit = null;
+
+    if (!unlimitedSessions) {
+      sessionLimit = Number(sessionsPerPeriod);
+
+      if (
+        sessionsPerPeriod == null ||
+        !Number.isInteger(sessionLimit) ||
+        sessionLimit < 1
+      ) {
+        throw new Error(
+          "Sessions per period must be at least 1 for limited subscription plans",
+        );
+      }
+    }
+
+    // -----------------------------
+    // SESSION DURATION VALIDATION
+    // -----------------------------
+
+    const maxSessionMinutes = Number(maxMinutesPerSession);
+
+    if (
+      !Number.isInteger(maxSessionMinutes) ||
+      maxSessionMinutes < 1
+    ) {
+      throw new Error(
+        "Maximum minutes per session must be at least 1",
+      );
+    }
+
+    // -----------------------------
+    // ALLOWED SERVICES VALIDATION
+    // -----------------------------
+
+    const validServices = ["CHAT", "CALL"];
+
+    if (
+      !Array.isArray(allowedServices) ||
+      allowedServices.length === 0
+    ) {
+      throw new Error(
+        "At least one consultation service is required",
+      );
+    }
+
+    const services = [
+      ...new Set(
+        allowedServices.map((service) =>
+          service.trim().toUpperCase(),
+        ),
+      ),
+    ];
+
+    const invalidServices = services.filter(
+      (service) => !validServices.includes(service),
+    );
+
+    if (invalidServices.length > 0) {
+      throw new Error(
+        `Invalid consultation services: ${invalidServices.join(", ")}`,
+      );
+    }
+
+    // -----------------------------
+    // SORT ORDER VALIDATION
+    // -----------------------------
+
+    const planSortOrder = Number(sortOrder);
+
+    if (
+      !Number.isInteger(planSortOrder) ||
+      planSortOrder < 0
+    ) {
+      throw new Error(
+        "Sort order must be a non-negative integer",
+      );
+    }
+
+    // -----------------------------
+    // CHECK EXISTING SUBSCRIPTION
+    // -----------------------------
+
+    const existingPlan =
+      await prisma.subscriptionPlan.findUnique({
+        where: {
+          code: planCode,
+        },
+      });
+
+    if (existingPlan) {
+      throw new Error(
+        "Subscription plan with this code already exists",
+      );
+    }
+
+    // -----------------------------
+    // CREATE SUBSCRIPTION PLAN
+    // -----------------------------
+
+    const subscriptionPlan =
+      await prisma.subscriptionPlan.create({
+        data: {
+          name: planName,
+
+          code: planCode,
+
+          description: description?.trim() || null,
+
+          price: planPrice,
+
+          currency: planCurrency,
+
+          validityDays: planValidityDays,
+
+          unlimitedSessions,
+
+          sessionsPerPeriod: sessionLimit,
+
+          quotaPeriod,
+
+          maxMinutesPerSession: maxSessionMinutes,
+
+          allowedServices: services,
+
+          badge: badge?.trim() || null,
+
+          sortOrder: planSortOrder,
+
+          isPopular,
+
+          isActive,
+        },
+
+        include: {
+          details: {
+            orderBy: {
+              sortOrder: "asc",
+            },
+          },
+        },
+      });
+
+    return subscriptionPlan;
+  } catch (error) {
+    console.error("createSubscriptionPlan error:", error);
+
+    if (error.code === "P2002") {
+      throw new Error(
+        "Subscription plan with this code already exists",
+      );
+    }
+
+    throw new Error(
+      error.message || "Failed to create subscription plan",
+    );
+  }
+},
+
     // DELETE
     deleteKundaliProduct: async (_, { id }) => {
       const existingProduct =

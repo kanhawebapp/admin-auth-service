@@ -3148,6 +3148,96 @@ type AdminPujaBookingReportResponse {
     limit: Int!
     data: [AdminServiceBookingReport!]!
   }
+
+  #------------START FOR SUBSCRIPTION-----
+  # --------------------------------
+# SUBSCRIPTION QUOTA PERIOD
+# --------------------------------
+
+enum SubscriptionQuotaPeriod {
+  LIFETIME
+  MONTHLY
+}
+
+# --------------------------------
+# SUBSCRIPTION PLAN DETAIL
+# --------------------------------
+
+type SubscriptionPlanDetail {
+  id: ID!
+  planId: String!
+  title: String!
+  description: String
+  sortOrder: Int!
+  isActive: Boolean!
+  createdAt: String!
+  updatedAt: String!
+}
+
+# --------------------------------
+# SUBSCRIPTION PLAN
+# --------------------------------
+
+type SubscriptionPlan {
+  id: ID!
+
+  name: String!
+  code: String!
+  description: String
+
+  price: Float!
+  currency: String!
+
+  validityDays: Int!
+
+  unlimitedSessions: Boolean!
+  sessionsPerPeriod: Int
+  quotaPeriod: SubscriptionQuotaPeriod!
+
+  maxMinutesPerSession: Int!
+
+  allowedServices: [String!]!
+
+  badge: String
+  sortOrder: Int!
+  isPopular: Boolean!
+  isActive: Boolean!
+
+  details: [SubscriptionPlanDetail!]!
+
+  createdAt: String!
+  updatedAt: String!
+}
+
+# --------------------------------
+# CREATE SUBSCRIPTION PLAN INPUT
+# --------------------------------
+
+input CreateSubscriptionPlanInput {
+  name: String!
+  code: String!
+  description: String
+
+  price: Float!
+  currency: String! = "INR"
+
+  validityDays: Int!
+
+  unlimitedSessions: Boolean! = false
+  sessionsPerPeriod: Int
+
+  quotaPeriod: SubscriptionQuotaPeriod! = LIFETIME
+
+  maxMinutesPerSession: Int!
+
+  allowedServices: [String!]! = ["CHAT", "CALL"]
+
+  badge: String
+  sortOrder: Int! = 0
+  isPopular: Boolean! = false
+  isActive: Boolean! = true
+}
+  #-----END SUBSCRIPTION----------
   type Query {
     getLanguages: [Language!]!
     getHealingEnquiries(
@@ -3931,6 +4021,11 @@ type AdminPujaBookingReportResponse {
     ): KundaliProduct!
 
     deleteKundaliProduct(id: ID!): Boolean!
+
+    createSubscriptionPlan(
+  input: CreateSubscriptionPlanInput!
+): SubscriptionPlan!
+
   }
 `;
 
