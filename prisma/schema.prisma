@@ -2344,12 +2344,10 @@ model KundaliPaymentOrder {
   razorpayPaymentId String? @unique
 
   // Payment amount
-
   totalAmount   Decimal @db.Decimal(12, 2)
   payableAmount Decimal @db.Decimal(12, 2)
 
   // Coupon information
-
   couponId String?
   coupon   Coupon? @relation(fields: [couponId], references: [id])
 
@@ -2357,9 +2355,13 @@ model KundaliPaymentOrder {
   cashback Decimal @default(0) @db.Decimal(12, 2)
 
   couponRedemptions CouponRedemption[]
+  // Customer location and platform
+  country  String?
+  state    String?
+  city     String?
+  platform String?
 
   // Payment status
-
   currency String @default("INR")
 
   status PaymentOrderStatus @default(CREATED)
